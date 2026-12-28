@@ -1,8 +1,8 @@
 const domains=[
- {title:'分子轨道与现代光谱表征',en:'Molecular Science',desc:'深度案例精读 · 交互谱图与参数推演 · 5 期中文播客',sections:{深度专栏:()=>columns(),交互推演台:()=>lab(),深度播客:()=>podcast(false)}},
- {title:'PhD 实景英语与播客精听',en:'English in Context',desc:'双人播客点词精听 · 6 大场景熟词僻义与文化双关',sections:{播客精听:()=>podcast(true),'6 大实景语境':()=>scenes()}},
- {title:'材料晶体结构与能带理论',desc:'布拉维格子、倒易空间、XRD 精修、固体 DOS'},
- {title:'现代材料表征体系进阶',desc:'TEM / XPS / XAS / 同步辐射与原位表征'},
- {title:'电化学材料理论与新材料探索',desc:'双电层、CV/EIS、固态电解质与 d 带中心'},
+ {title:'分子轨道理论与光谱表征',en:'Molecular Science',desc:'拉曼与多维表征',meta:'5 课递进　·　6 组推演　·　5 期播客',sections:{系统课程:()=>course(),交互推演台:()=>lab(),深度播客:()=>podcast(false)}},
+ {title:'半导体氧化物能带理论',en:'Semiconductor Bands',desc:'能带弯曲、平带电位与双电层',meta:'5 课递进　·　4 组交互演示',sections:{'5 课递进':()=>course(),能带交互实验室:()=>bandLab()}},
+ {title:'实景图解查词与播客精听',en:'Visual Scene English',desc:'Model Y 车内、道路、服装店等',meta:'8 大场景　·　80 个物件　·　4 期播客点词',sections:{实景图解查词:()=>scenes(),播客精听:()=>podcast(true)}},
+ {title:'材料晶体结构与 XRD',desc:'布拉维格子、倒易空间与精修'},
+ {title:'电化学新材料探索',desc:'固态电解质与界面动力学'},
  {title:'自定义新方向',desc:'提出下一个想学的领域',action:()=>navigate(3,'自定义新方向')}
 ]

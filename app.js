@@ -71,32 +71,26 @@ function enter(i,j=0){
 }
 function changeSection(j){enter(domain,j)}
 function cover(d,i){
- const caption=i?'从日常对话到科研现场，听懂一词多义':'从分子成键出发，读懂光谱背后的机制'
- const counts=i?[`${enEpisodes.length} 期播客`,`${lexicon.length} 大实景`,`${lexicon.flat().length} 张词卡`]:[`${cases.length} 篇专栏`,'6 组推演',`${episodes.length} 期播客`]
- return B(`<small>${pad(i+1)}　/　${d.en}</small><h2>${d.title}</h2><sub>${caption}</sub>
- <footer>${counts.join('　·　')}${icon('arrow')}</footer>`,'enter('+i+')','cover c'+i)
+ return B(`<small>${pad(i+1)}　/　${d.en}</small><h2>${d.title}</h2><sub>${d.desc}</sub>
+ <footer>${d.meta}${icon('arrow')}</footer>`,'enter('+i+')','cover c'+i)
 }
 function home(){
  const q=plan()
  main.innerHTML=B(icon('review')+'<span>今日待复习 <b>'+q.count+'</b> 项　·　已收藏词条 <b>'+Object.keys(db.items).length+'</b> 个</span>'+icon('next'),'navigate(1)','overview')+
- '<h1>学习领域</h1><div class="grid">'+domains.map((d,i)=>d.sections?cover(d,i):'').join('')+'</div><h3>拓展方向</h3>'+panel(domains.map((d,i)=>d.sections?'':B(`<em>${pad(i+1)}</em><span><b>${d.title}</b><sub>${d.desc}</sub></span>${icon(d.action?'plus':'next')}`,d.action?'domains['+i+'].action()':"sheet('规划中',domains["+i+"].title+'<p>'+domains["+i+"].desc+'</p>'+B('提出学习需求','navigate(3,domains["+i+"].title)','primary full'))",'future')).join(''))
+ '<h1>学习领域</h1><div class="grid covers">'+domains.map((d,i)=>d.sections?cover(d,i):'').join('')+'</div><h3>拓展方向</h3>'+panel(domains.map((d,i)=>d.sections?'':B(`<em>${pad(i+1)}</em><span><b>${d.title}</b><sub>${d.desc}</sub></span>${icon(d.action?'plus':'next')}`,d.action?'domains['+i+'].action()':"sheet('规划中',domains["+i+"].title+'<p>'+domains["+i+"].desc+'</p>'+B('提出学习需求','navigate(3,domains["+i+"].title)','primary full'))",'future')).join(''))
 }
 
 let photo='',repo=restore('repo',''),tags=['内容纠错','交互建议','新增方向','播放问题']
 if(!/^https:\/\/github\.com\/[\w-]+\/[\w.-]+$/.test(repo))repo=''
 function chooseSubject(i){
- const index=i===3?5:i
- $('subject').value=domains[index].title
- put('subjects',group(['分子轨道','实景英语','晶体与电化学','新主题'],i,'chooseSubject','chips subjects')+
- (i===2?group(['晶体结构','材料表征','电化学'],0,'chooseDetail','chips spread details'):''))
- if(i===3)$('topic').focus()
+ $('subject').value=domains[i].title
+ put('subjects',group(['分子轨道','半导体','实景英语','晶体结构','电化学','新主题'],i,'chooseSubject','chips subjects'))
+ if(i===5)$('topic').focus()
 }
-function chooseDetail(i){
- $('subject').value=domains[i+2].title
- document.querySelectorAll('.details button').forEach((b,j)=>{
-  b.classList.toggle('on',i===j)
-  b.setAttribute('aria-pressed',i===j)
- })
+function requestTopic(i){
+ navigate(2);chooseSubject(i)
+ $('topic').value=i===1?'半导体氧化物材料分析':'补充新场景'
+ $('memo').placeholder=i===1?'材料与制备条件、pH、参比、频率、斜率、吸收边及拉曼峰':'写下地点和想查的物件，或附一张照片'
 }
 function capture(){
  photo=''
@@ -153,9 +147,9 @@ function historyList(f){
 function removeItem(f,i){
  if(confirm('删除这条本机记录？')&&save(f?'notes':'enPhotos',records(f).filter((_,j)=>i!==j)))historyList(f)
 }
-const ticket=v=>['Studio v6.2 迭代单',v.date,'来源｜'+v.ctx,'分类｜'+v.tags.join(' / '),'建议｜'+v.body].join('\n')
+const ticket=v=>['Studio v7.0 迭代单',v.date,'来源｜'+v.ctx,'分类｜'+v.tags.join(' / '),'建议｜'+v.body].join('\n')
 async function shareItem(f,i,copy=false){
- const v=records(f)[i],text=f?ticket(v):'学习素材｜'+v.text+'\n请结合'+(v.src?'照片和':'')+'主题制作专业案例、术语辨析与主动回想题。',payload={title:f?'迭代单':'定制学习素材',text}
+ const v=records(f)[i],text=f?ticket(v):'学习素材｜'+v.text+'\n请结合'+(v.src?'照片和':'')+(v.text.startsWith('半导体氧化物材料分析')?'参数分析能带、缺陷及测量局限。':'主题制作专业案例、术语辨析与主动回想题。'),payload={title:f?'迭代单':'定制学习素材',text}
  try{
  if(!f&&v.src)payload.files=[new File([Uint8Array.from(atob(v.src.split(',')[1]),c=>c.charCodeAt(0))],'scene.jpg',{type:'image/jpeg'})]
  if(!copy&&navigator.share&&(!navigator.canShare||navigator.canShare(payload)))return await navigator.share(payload)

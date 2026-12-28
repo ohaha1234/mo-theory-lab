@@ -69,52 +69,31 @@ function markToken(i){
  document.querySelectorAll('[data-token="'+i+'"]').forEach(el=>el.classList.toggle('saved',!!db.items[v.id]))
  modal.close()
 }
-let scene=0,filterIndex=0,masked=false
-const puzzles=[
- ['“Let’s table this.” 现在聊吗？','美国主席准备散会，英国同事刚翻开第一页。问一句 When should we discuss it?'],
- ['“Take it offline.” 要断网吗？','保住 Wi-Fi，放走另外十位参会者。'],
- ['“Where do they produce the produce?”','前一个重读后半，后一个重读前半。蔬果没变，词性换了。'],
- ['“Buying bananas is bananas.”','前者称重，后者评价你的购物决策。'],
- ['“Want room?” 要订房吗？','咖啡师只是想给牛奶留个位置。'],
- ['“Can I work in?” 要入职吗？','对方想趁你组间休息，借用器械。']]
-function scenes(){
- const p=puzzles[Math.floor(Date.UTC(...[new Date().getFullYear(),new Date().getMonth(),new Date().getDate()])/86400000)%6]
- put('desk',`<div data-context="${sceneNames[scene]}">${group(sceneNames,scene,'selectScene','chips places')}</div>
- <details class="quiz"><summary><small>每日 15 秒 · 老外真意避坑</small><strong>${p[0]}${icon('next')}</strong></summary><p>${p[1]}</p></details>
- <details class="options" ${document.querySelector('.options')?.open?'open':''}><summary>筛选与定位</summary>
- <div class="row locate">${B(icon('pin')+'识别我在哪','locate(false)')}<small>仅本机</small>${B(restore('enPlaces',{})[scene]?'解除绑定':'绑定此地','locate(true)')}</div>
- <div class="row filters">${group(['全部','熟词僻义','地道表达'],filterIndex,'filterScene','chips')}${B('遮盖英文','masked=!masked;scenes()',masked?'on':'','aria-pressed="'+masked+'"')}</div></details><div class="grid" id="cards"></div>`)
- const bar=document.querySelector('.places'),active=bar.querySelector('.on')
- bar.scrollLeft=active.offsetLeft-(bar.clientWidth-active.offsetWidth)/2
- sceneCards()
+let scene=0,objectIndex=0
+function scenes(i=0){
+ scene=i
+ const a=atlas[i]
+ put('desk',group(atlas.map(a=>a.name),i,'scenes','chips places')+
+ `<div class="atlas" data-context="${a.name}"><div class="drawing" id="${a.id}">${diagram(a.id)}
+ ${a.items.map(({word,xy:[x,y]},j)=>B(j+1,'pickObject('+j+')','spot',`aria-label="${word}" style="left:${x/3.6}%;top:${y/2.3}%"`)).join('')}</div>
+ <div id="word"></div></div><div class="chips objects">${a.items.map((v,j)=>B((j+1)+' '+v.zh.split('；')[0],'pickObject('+j+',true)')).join('')}</div>`+
+ B('没有你眼前的场景？点击补充新场景 →','requestTopic(2)','full'))
+ const active=document.querySelector('.places .on')
+ active.parentElement.scrollLeft=Math.max(0,active.offsetLeft+active.offsetWidth-active.parentElement.clientWidth+50)
+ pickObject(0);scrollTo(0,0)
 }
-function selectScene(i){scene=i;filterIndex=0;scenes()}
-function filterScene(i){filterIndex=i;scenes()}
-function sceneCards(){
- put('cards',lexicon[scene].map((v,i)=>{
- if(filterIndex===1&&v.type!=='熟词僻义'||filterIndex===2&&!v.phrase)return ''
- const ref='lexicon[scene]['+i+']'
- return panel(`<small>${pad(i+1)}　/　${v.type}</small>
- <div class="row"><h2 class="serif">${masked?B('回想后揭晓','this.closest("section").classList.add("show")','reveal'):''}<span class="answer">${v.word}</span></h2><em class="answer">/${v.ipa}/</em></div>
- <b>${v.zh}</b><div class="answer"><div class="example">${v.line}</div><sub>${v.tip}</sub></div>
- <div class="row actions">${B(icon('sound')+'正常朗读','speak('+ref+'.word)')}${B('0.75× 慢速','speak('+ref+'.word,.75)')}${B(db.items[v.id]?'已加入 · 移除':'＋ 加入复习曲线','toggleItem('+ref+');sceneCards()','link')}</div>`)
- }).join(''))
- $('cards').classList.toggle('masked',masked)
-}
-function locate(bind){
- const places=restore('enPlaces',{}),index=scene
- if(bind&&places[index]){delete places[index];save('enPlaces',places);return scenes()}
- const fail=()=>toast('暂时无法定位，请手动选择场景')
- if(!navigator.geolocation)return fail()
- navigator.geolocation.getCurrentPosition(({coords:{latitude:a,longitude:b}})=>{
- if(!$('cards')||index!==scene)return
- if(bind){places[index]=[a,b];if(save('enPlaces',places))scenes();return}
- let best=350,found=-1
- sceneNames.forEach((_,i)=>{
- if(!places[i])return
- const [x,y]=places[i],d=111195*Math.hypot(x-a,(y-b)*Math.cos(a*Math.PI/180))
- if(d<best){found=i;best=d}
+const selectedWord=()=>atlas[scene].items[objectIndex]
+function pickObject(j,returnToCard=false){
+ objectIndex=j
+ const v=selectedWord()
+ const related=({road_out:{8:['landmark','ˈlændmɑrk','地标'],9:['curb','kɝb','路缘']},apparel:{7:['fabric','ˈfæbrɪk','面料']}})[atlas[scene].id]?.[j]
+ document.querySelectorAll('.spot,.objects button').forEach((b,i)=>{
+ const on=i%10===j
+ b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)
  })
- found<0?toast('附近未绑定场景，请手动选择'):selectScene(found)
- },fail,{timeout:9000})
+ put('word',`<small>Object　${pad(j+1)} / 10</small><h1>${v.word}</h1><em>/${v.ipa}/</em>　${v.zh}
+ ${related?B(related[0]+' /'+related[1]+'/ · '+related[2]+icon('sound'),`speak('${related[0]}')`,'phrase also'):''}
+ ${[v.line,v.extra].filter(Boolean).map(t=>B(t+icon('sound'),`speak(${JSON.stringify(t)})`,'phrase')).join('')}
+ <div class="row">${B('正常朗读','speak(selectedWord().word)')}${B('0.75× 慢速','speak(selectedWord().word,.75)')}${B(db.items[v.id]?'移出复习':'+ 加入复习','toggleItem(selectedWord());pickObject(objectIndex)','primary')}</div>`)
+ if(returnToCard)$('word').scrollIntoView({block:'center'})
 }

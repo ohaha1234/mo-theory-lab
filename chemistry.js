@@ -9,24 +9,6 @@ const data=[
 ['EPR / ESR','6','磁场扫描下的微波共振、g 张量与超精细耦合。','比较不同核的 A 张量，结合计算约束 SOMO 相关自旋密度。','hν ≈ gμB B。一级近似 n 个等价 I 核给 2nI+1 条线，S = ½。','自旋极化与偶极项影响 A。快速弛豫和零场分裂可导致静默。'],
 ['NMR','67','相对参照的核共振频率、裂分和耦合。','屏蔽与电子响应相关。芳环反磁环电流常使外侧质子去屏蔽、内侧屏蔽。','δ = (ν − νref)/ν₀ × 10⁶ ppm，去屏蔽通常使 δ 增大。','氢键、溶剂和局部各向异性也影响位移。单个化学位移不足以证明芳香性。']]
 
-let caseIndex=0
-function columns(i=caseIndex){
- caseIndex=i
- const [title,metric,a,b,c,term,question]=cases[i]
- const link=t=>t.replace(/d-π\* 反馈键|π\*|洪特规则|s-p 混杂|HOMO|LUMO|CV|TADF|UPS|激子结合能|LDOS|EPR|超精细耦合/g,w=>B(w,`definition('${w}')`,'term'))
- put('desk',group(['液氧','羰基','TADF','并五苯','正极'],i,'columns','chips spread')+panel(`<div class="paper" data-context="${title}"><small>CASE　0${i+1}　/　案例推演</small><h1>${title}</h1><p>${link(a)}</p><div class="well">${metric}</div><h3>机制拆解</h3><p>${link(b)}</p><h3>证据边界</h3><p>${link(c)}</p>
- ${i===4?'<a href="https://pubs.acs.org/doi/10.1021/acsaem.1c04112" target="_blank" rel="noopener">延伸阅读 · Oxygen Redox Intercalation Cathodes</a>':''}
- <details><summary>${question}</summary>${link(term)} · ${glossary[term]}</details>
- ${B(icon('save')+(db.items['c'+term]?'已收藏 · 移除':'收藏核心概念'),`collect('${term}')`,'link')}</div>`))
-}
-function concept(w){
- const c=cases[caseIndex]
- return {id:'c'+w,word:w,source:2,label:'专栏 · 0'+(caseIndex+1),line:w===c[5]?c[6]:glossary[w].replaceAll(w,'_____'),tip:glossary[w]+' '+(formulas[w]||'')}
-}
-function collect(w){toggleItem(concept(w));modal.close();columns()}
-function definition(w){
- sheet('核心定义与公式',`<h2>${w}</h2><p>${glossary[w]}</p><div class="well">${formulas[w]}</div>${B(db.items['c'+w]?'已收藏 · 移除':'加入复习曲线',`collect('${w}')`,'primary full')}`)
-}
 const molecules=['H₂','He₂','B₂','C₂','N₂','O₂','F₂','CO','HF']
 let molecule=5,method=0
 function lab(){
