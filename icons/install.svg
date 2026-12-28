@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="190" viewBox="0 0 760 190">
+<rect width="760" height="190" rx="20" fill="#10283c"/>
+<g font-family="PingFang SC, sans-serif" font-size="18" fill="#ffdaa0" text-anchor="middle">
+<text x="120" y="40">01　Safari 分享</text><text x="380" y="40">02　添加到主屏幕</text><text x="640" y="40">03　添加</text>
+<g stroke="#89deca" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<path d="M109 92H95V135H145V92H131M120 109V64M104 80L120 64L136 80"/>
+<rect x="350" y="71" width="60" height="60" rx="12"/><path d="M380 84V118M363 101H397M230 100H270L260 90M270 100L260 110M490 100H530L520 90M530 100L520 110"/>
+<rect x="603" y="82" width="74" height="38" rx="19" fill="#89deca"/><circle cx="657" cy="101" r="13" fill="white" stroke="none"/></g>
+<g fill="white" font-size="15"><text x="120" y="165">或从页面菜单找到分享</text><text x="380" y="165">在分享列表中向下找</text><text x="640" y="165">如有“作为网页 App 打开”请开启</text></g></g></svg>

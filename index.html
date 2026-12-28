@@ -1,0 +1,150 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F5F5F7">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><link rel="icon" href="./icons/icon-192.png">
+<link rel="manifest" href="./manifest.json"><title>物相侦探局 · ChemNoir Lab</title>
+<link rel="stylesheet" href="./app.css"></head><body>
+<div id="mast"><div class="spread"><button class="logo" onclick="go(0)"><img src="./icons/icon-192.png" width="38" height="38" alt="">物相侦探局</button><small id="status" role="status">在线</small></div></div>
+<main>
+<div id="room"></div><div id="reader" hidden></div><div id="studio" hidden></div>
+<div id="lab" hidden><nav id="nav"></nav><div id="view"></div><p class="note">教学模型与模拟数据 · 详细说明见配套学习手册</p><button onclick="opine()">对当前实验或关卡提意见</button></div>
+<div id="mail" hidden></div>
+</main>
+<div id="dock"><div></div></div>
+<dialog id="sheet"><button style="float:right" onclick="$('sheet').close()">关闭</button><div class="label">大学记忆唤醒卡</div><h2></h2><p></p><div class="formula"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="./data/novel_s1.js"></script><script src="./data/podcasts_s1.js"></script><script src="./data/seasons.js"></script>
+<script>
+
+function restore(k,d){try{return JSON.parse(localStorage.getItem('noir:'+k))??d}catch{return d}}
+function save(k,v){try{localStorage.setItem('noir:'+k,JSON.stringify(v));return true}catch{toast('本机存储不可用，请先复制内容');return false}}
+
+const $=id=>document.getElementById(id),put=(id,v)=>$(id).innerHTML=v,blue='#0284C7',green='#EA580C',ink='#0F172A';
+const btn=(t,f,on=false)=>'<button class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="'+f+'">'+t+'</button>',tabs=(a,v,f)=>a.map((t,i)=>btn(t,f+'('+i+')',v===i)).join(''),card=(t,s)=>'<details><summary>记忆唤醒 · '+t+'</summary><p>'+s+'</p></details>',well=t=>'<div class="well">'+t+'</div>',head=(n,t,p)=>'<div class="head"><div class="ey">'+n+'</div><h1>'+t+'</h1><p>'+p+'</p></div>',stats=a=>'<div class="stats">'+a.map(([t,v])=>'<div><small>'+t+'</small><strong>'+v+'</strong></div>').join('')+'</div>',range=(id,t,a,b,s,v,f)=>'<label for="'+id+'"><output id="'+id+'V"></output>'+t+'</label><input type="range" id="'+id+'" min="'+a+'" max="'+b+'" step="'+s+'" value="'+v+'" oninput="'+f+'()">',num=id=>+$(id).value;
+const svg=(h,s)=>'<svg viewBox="0 0 480 '+h+'" role="img">'+s+'</svg>',line=(x,y,u,v,c='#b9c6da',w=1,d='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>',txt=(x,y,s,a='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'">'+s+'</text>',dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+let page=0,stage=0,phase=1,angle=.27,spin=0,mol=5,front=0;
+function openPage(i){
+ page=i===0?2:i
+ put('nav',[3,1,2].map((n,j)=>btn(['🎮 光谱破案','🧪 轨道实验台','🔬 表征速查 & 路线'][j],'openPage('+n+')',page===n)).join(''))
+ if(page===3)game()
+ if(page===1)play()
+ if(page===2){matrix();if(i===0)$('route').open=true}
+ window.scrollTo(0,0)
+}
+function learn(){put('course',`<div class="hero"><div><div class="ey">MOLECULAR ORBITAL THEORY</div><h1>分子轨道互动实验室</h1><p>从两个波函数的叠加出发，读懂氧气的磁性、染料的颜色和一张光谱里的电子结构。</p><div id="ph"></div></div><figure><canvas id="cloud" aria-label="拖动旋转两个侧向 p 轨道的组合"></canvas><small id="caption"></small></figure></div><div class="steps">${tabs(['原子到分子','双原子能级','共轭与配位','应用案例库'].map((x,i)=>'<span>STAGE 0'+(i+1)+'</span>'+x),stage,'stepTo')}</div><div id="lesson"></div>`);wave(phase);lesson()}
+function stepTo(i){stage=i;learn()}
+function wave(s){
+ phase=s;put('ph',btn('同相 π','wave(1)',s===1)+' '+btn('反相 π*','wave(-1)',s<0));put('caption','<b>● 正相位</b>　<span style="color:#EA580C">● 负相位</span>　拖动旋转 · '+(s>0?'核间上下连通':'新增核间节面'))
+ let c=$('cloud'),g=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,z=Math.min(w/7.8,h/4.9);c.width=w*2;c.height=h*2;g.scale(2,2);g.translate(w/2,h/2);
+ let a=Math.cos(angle),b=Math.sin(angle),seed=48,rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ g.strokeStyle='#cbd8e6';g.beginPath();g.ellipse(0,0,z*3.45,z*.78,-.08,0,7);g.stroke();g.rotate(-.13)
+ for(let i=0;i<79000;i++){let x=rand()*6.6-3.3,y=rand()*4.8-2.4,k=rand()*3.6-1.8,p=y*Math.exp(-.93*(y*y+k*k))*(Math.exp(-.93*(x+1)**2)+s*Math.exp(-.93*(x-1)**2));if(rand()>p*p*5)continue;g.fillStyle=p>0?'#0284C786':'#EA580C88';g.fillRect((x*a+k*b)*z,y*z,1.55,1.55)}
+ for(let i of [-1,1]){g.fillStyle=ink;g.beginPath();g.arc(i*z*a,0,4,0,7);g.fill()}
+ c.onpointerdown=e=>{c.prev=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(c.hasPointerCapture(e.pointerId)&&c.prev!=null){angle+=(e.clientX-c.prev)/90;c.prev=e.clientX;wave(phase)}}
+}
+window.addEventListener('resize',()=>{if($("cloud")&&$("cloud").clientWidth)wave(phase)})
+function lesson(){
+ if(stage===0){put('lesson',`<div class="grid"><section><div class="ey">01　/　LCAO</div><h2>两个 p 轨道，为什么有两种结局？</h2><p>切换上方相位。固定核间轴，观察轴上方的两瓣。相加时核间上、下方振幅增强，反相时中间出现一道空隙。黑点是核，点云按示意波函数的 |ψ|² 采样。</p><div class="formula">ψ± = (φA ± φB) / √(2 ± 2S)</div><small>等价且归一的实 AO，S 为重叠积分。先加振幅，再取平方。</small>${card('相位、节面与简并','颜色是波函数的符号，与电荷无关。整体变号不改密度。π 已有包含核间轴的节面，π* 又多一个垂直平分面。孤立直线分子两组正交 π 等能。')}${card('能量与对称性匹配','接近的 AO 能量和可观耦合有利于混合。沿 z 轴，s 与 pₓ 的正负重叠抵消，不能混合。HF 的 F 2pₓ、2pᵧ 在最小价层模型中保持非键。成键组合降能，反键组合升能。')}</section><section><div class="ey">动手填电子　/　O₂</div><h2>最后两个电子，坐在哪儿？</h2><p>10 个价电子已填入较低轨道。选一种排法，试着解释液氧为什么被磁铁吸引。</p><div id="oxygen"></div></section></div>`);oxygen(spin)}
+ if(stage===1)put('lesson','<div class="grid"><section><h2>同为 2p，谁在下面？</h2><p>同对称性的 σ2s 与 σ2p 相互排斥，上支 σ2p 抬高，π 不参与这组混合。从 B 到 F，2s 与 2p 的能差总体增大，混合减弱。</p>'+svg(177,[0,1].map((i)=>{let x=125+i*230;return txt(x,23,i?'O₂ / F₂':'B₂ / C₂ / N₂')+line(x-38,55+i*63,x+38,55+i*63,blue,3)+txt(x,47+i*63,'σ2p')+line(x-55,118-i*63,x-6,118-i*63,green,3)+line(x+6,118-i*63,x+55,118-i*63,green,3)+txt(x,110-i*63,'π2p')+txt(x,156,i?'混合弱':'混合强')}).join(''))+card('混合与杂化','这里比较同一分子中同对称性 MO 的排斥。它与用定向 sp 杂化轨道描述局域键的视角不同。图中能量向上。')+btn('对比 B₂ 到 F₂ →','jump(2)')+'</section><section><h2>CO 失去电子，键却缩短</h2><p>O 的价 AO 较低。简单两能级模型中成键支偏 O，反键支偏 C。但 σ 空间还有 2s 与 2p 的多轨道混合，最高占据 5σ 以 C 端孤对为主，沿 C–O 有弱反键特征。</p>'+well('移走一个 5σ 电子 → CO⁺ 基态的平衡键长略短。NIST CCCBDB 实验值为 CO 1.128 Å、CO⁺ 1.115 Å。用“少一个成键电子”推断会走错方向。')+'<p>碳端还有较大的空 2π* 振幅。金属既能接受碳端给电子，又能向这里反馈，通常形成 M–C–O。</p>'+btn('查看 CO 轨道 →','jump(7)')+'</section></div>')
+ if(stage===2){put('lesson','<div class="grid"><section><h2>丁二烯的四个 p 轨道</h2><div id="fmo"></div>'+card('前线轨道与 SOMO','HOMO 是最高占据轨道，LUMO 是最低空轨道。丁二烯得到一个电子，冻结轨道近似下原 LUMO 成为单占轨道 SOMO。预测反应位点还需看相位、能差与空间接近。')+'</section><section><h2>金属把电子送回哪里？</h2><p>八面体 σ 配位场中，正对配体的 e<sub>g</sub> 型 d 轨道形成高能 σ*，轴间的 t₂g 在纯 σ 模型近似非键。引入 π 受体 CO 后，适合的已占据 dπ 可与空 2π* 混合，稳定金属为主的组合。</p>'+range('back','相对反馈强度',0,100,1,55,'feedback')+'<div id="feed"></div>'+card('Dewar–Chatt–Duncanson 图像','经典烯烃配位含 π 给电子与 d→π* 反馈。类比到 CO 时，给电子来自 5σ。金属–碳增强和碳–氧减弱可以同时发生。')+'</section></div>');orb(front);feedback()}
+ if(stage===3)put('lesson','<div class="grid">'+apps.map(([t,p,a,r,f],i)=>'<article><div class="ey">FIELD NOTE　0'+(i+1)+'</div><h2>'+t+'</h2><p>'+p+'</p>'+well(a)+'<p>'+r+'</p>'+btn('做关联实验 →',f)+'</article>').join('')+'</div>')
+}
+function oxygen(i){spin=i;let pair=i===1;put('oxygen',svg(115,[0,1].map(j=>line(85+j*180,68,215+j*180,68,blue,3)+txt(150+j*180,52,!i?'？':pair?(j?'':'↑↓'):'↑')+txt(150+j*180,95,j?'π*y':'π*x')).join(''))+tabs(['待填','挤入同一轨道','平行分占'],i,'oxygen')+well(!i?'提示 · 两条等高线代表两个不同的空间轨道。':pair?'这会留下一个空位，未成对数为 0。简并时先配对不符合洪特规则，再试一次。':'基态为三重态，两个未成对电子使 O₂ 顺磁。成键 8、反键 4，键级 (8−4)/2 = 2。')+btn('打开完整能级图 →','jump(5)'))}
+function orb(i){front=i;let k=i+2;put('fmo',tabs(['HOMO','LUMO','自由基阴离子'],i,'orb')+svg(165,line(40,80,440,80)+[1,2,3,4].map(j=>{let x=100*j-10,c=Math.sin(j*Math.PI*k/5);return dot(x,80,4,ink)+[-1,1].map(l=>dot(x,80+l*34,29*Math.abs(c),c*l>0?blue:green)).join('')+txt(x,157,(c*Math.sqrt(.4)).toFixed(2))}).join(''))+well(['ψ₂ · ↑↓ · 中间有一次变号','ψ₃ · 空 · 两次变号','ψ₃ · ↑ · SOMO，顺磁'][i])+'<small>Hückel 开链系数 cⱼₖ = √(2/5) sin(jkπ/5)。数值对应上瓣，半径表示绝对值。</small>')}
+function feedback(){let v=num('back');put('backV',v+'%');put('feed',well('M → CO　'+(2143-2*v)+' cm⁻¹ · 模拟 νCO<br>相对力常数 k/k₀ ≈ '+(((2143-2*v)/2143)**2).toFixed(2)))}
+const apps=[
+['OLED · 延迟荧光','以 2CzPN 类给受体为例。增强给体常降低电荷转移激发能，使发射偏红。扭转可减小电子与空穴重叠，降低交换作用。','小 ΔE_ST 有利于热激活反向系间窜越 T₁ → S₁，但过度分离会损失振子强度。','在相同主体与掺杂量下比较低温荧光和磷光起点，再测变温延迟分量及量子产率。只看吸收峰不能判定发光效率。','caseGo(4)'],
+['催化 · 羰基探针','给金属换上更富电子的辅助配体，CO 的 2π* 占据倾向上升，C–O 力常数下降。','用同构端基羰基的 νCO 比较电子效应，配合结构数据排除桥式配位变化。','氢甲酰化还需要烯烃占位与迁移插入。强结合可能抑制空位生成，应同时比较 CO 分压下的速率。','caseGo(1)'],
+['色素 · β-胡萝卜素','11 个共轭双键把强吸收带带入蓝光区，透射光呈橙色。扭曲与顺反异构会改变有效共轭。','多烯的强吸收常通往 S₂，低位 S₁ 可近似禁阻。最长波强峰不能直接充当最低激发能。','固定溶剂与浓度比较带形和峰位，再稀释排查聚集。试将双键数从 1 调到 11。','palette()'],
+['有机光伏 · PM6/Y6','光激发产生束缚激子，界面电荷转移后还要分离、输运。增大能级落差可能付出电压损失。','比较纯膜与共混膜的荧光淬灭，再以瞬态吸收跟踪长寿命极化子。','淬灭也可能来自非辐射损失。结合外量子效率和形貌辨别，单凭溶液 CV 无法选出最优配比。','openPage(2)']]
+const names=['H₂','He₂','B₂','C₂','N₂','O₂','F₂','CO','HF'],ne=[2,4,6,8,10,12,14,10,8];
+function jump(i){mol=i;openPage(1)}
+function palette(){openPage(1);$('palette').scrollIntoView()}
+function play(){
+ put('view',`<article id="bench"></article><article id="palette"><h2>共轭链长 & 颜色调色板</h2><div id="colors"></div></article>`)
+ renderMol();colors();spectrum()
+}
+function renderMol(){
+put('bench','<h2>双原子 MO 耦合实验台</h2><div class="molecules">'+tabs(names,mol,'choose')+'</div><div class="grid"><section><h2>'+names[mol]+' · 基态价层</h2><div id="ground"></div><h3>侧向 p 轨道 · 相位示意</h3><div id="ph"></div><canvas id="cloud" aria-label="拖动旋转轨道"></canvas><small id="caption"></small></section><section><h2>抽取一对 AO · 模拟耦合</h2><small>预设为示意参数。调节只影响下方的活性对，基态图保留真实基态参照。</small>'+range('chi','电负性差 Δχ（B 较强）',0,3,.05,[0,0,0,0,0,0,0,.9,1.8][mol],'mix')+range('ov','重叠积分 S',0,.6,.01,mol===1?.1:.3,'mix')+'<div id="model"></div>'+card('模型边界','正交化后取有效对角元 ±Δχ eV，非对角元 −4S eV，假设耦合随原 AO 重叠线性增强。气泡面积为正交基系数平方。Δχ 到能差的比例仅作演示。真实 CO 的 5σ 需多轨道处理。')+'</section></div>');ground();mix();wave(phase)}
+function choose(i){mol=i;renderMol()}
+function ground(){
+ let i=mol,h=i<2,co=i===7,hf=i===8,levels=h?[['σ1s',1,1],['σ*1s',1,-1]]:hf?[['n F2s',1,0],['σ HF',1,1],['n F2p',2,0],['σ* HF',1,-1]]:[['σ2s',1,1],['σ*2s',1,-1],...((i<=4||co)?[['π2p',2,1],['σ2p',1,1]]:[['σ2p',1,1],['π2p',2,1]]),['π*2p',2,-1],['σ*2p',1,-1]]
+ let left=ne[i],order=0,u=0,H=levels.length*44+40,s=line(35,H-20,35,22)+txt(35,17,'E ↑')
+ levels.forEach(([name,d,r],j)=>{let y=H-23-j*44,n=Math.min(left,d*2);left-=n;order+=n*r/2;u+=Math.min(n,2*d-n);s+=txt(65,y,co?['3σ','4σ','1π','5σ','2π*','6σ*'][j]:name,'start')
+ for(let a=0;a<d;a++){let x=305+(a-(d-1)/2)*120;s+=line(x-46,y,x+46,y,r===1?blue:r===0?'#7e899a':green,3)+txt(x,y-7,n>d+a?'↑↓':n>a?'↑':'')}})
+ put('ground',svg(H,s)+stats([['价电子',ne[i]],['形式键级',order],['未成对',u],['磁性',u?'顺磁':'抗磁']])+well(co?'弱极性 Cδ−–Oδ+。形式键级 3 是常规计数，5σ 本身有弱反键性。':hf?'Hδ+–Fδ−。两个横向 F 2p 为非键，F 2s 近似非键。':i===1?'无永久偶极。共价成键与反键抵消，不排除极弱色散束缚。':'无永久偶极。'+(h?'两个电子共享成键轨道。':i<5?'π2p 低于 σ2p。':'σ2p 低于 π2p。'))+'<small>能量向上，间距非定量。键级 = ½(成键电子数 − 反键电子数)。</small>')
+}
+function mix(){
+ let x=num('chi'),o=num('ov'),r=Math.hypot(x,4*o),p=r?(1-x/r)/2:.5;put('chiV',x.toFixed(2));put('ovV',o.toFixed(2))
+ let s=txt(57,18,'AO · A')+txt(423,18,'AO · B')+txt(240,18,'MO　E ↑')
+ for(let i of [-1,1]){let y=145+i*26*r,w=i>0?p:1-p,c=i>0?blue:green
+ s+=line(97,145-26*x,190,y,'#bac9de',1,'4 4')+line(383,145+26*x,290,y,'#bac9de',1,'4 4')+line(190,y,290,y,c,3)
+ if(r)s+=txt(240,y+(i>0?21:-8),((i>0?-1:1)*r).toFixed(2)+' eV')
+ let Y=i===1?315:278;s+=txt(12,Y+4,i===1?'低支':'高支','start')+dot(120,Y,16*Math.sqrt(w),c)+txt(173,Y+4,'A '+Math.round(w*100)+'%')+dot(305,Y,16*Math.sqrt(1-w),c)+txt(363,Y+4,'B '+(100-Math.round(w*100))+'%')}
+ put('model',svg(338,s+line(17,145-26*x,97,145-26*x,ink,3)+line(383,145+26*x,463,145+26*x,ink,3))+well('分裂 '+(2*r).toFixed(2)+' eV　·　'+(!r?'简并无耦合，50/50 仅为任选基底。':!o?'零耦合，能差全来自 AO 本身。':'低支相对较低 AO 稳定 '+(r-x).toFixed(2)+' eV。'+(!x?'等权共享。':'低支偏 B，高支偏 A。'))))
+}
+function colors(){put('colors','<div class="grid"><section><h2>延长 π 链，吸收什么光？</h2>'+range('len','共轭双键数 N',1,11,1,7,'spectrum')+'<div id="chain"></div>'+range('don','给体强度 D',0,1,.05,0,'spectrum')+range('acc','受体强度 A',0,1,.05,0,'spectrum')+btn('乙烯','preset(1)')+' '+btn('β-胡萝卜素长度','preset(11)')+card('为什么红移？','均匀开链 Hückel 模型的前线间隔为 4|β|sin[π/(4N+2)]。长链能级更密。实际键长交替限制降幅。给体可抬高 HOMO，受体可降低 LUMO，构象扭曲可能抵消这一效果。')+'</section><section><h2>UV–Vis · 模拟吸收</h2><div id="spec"></div></section></div>')}
+function preset(n){$('len').value=n;$('don').value=$('acc').value=0;spectrum()}
+function plot(lo,hi,peaks,width,ticks,unit,band=false){
+ let X=n=>45+408*(n-lo)/(hi-lo),s=band?'<defs><linearGradient id="rain">'+['#7850c5','#4073ed','#35bcbb','#64bb60','#ffc442','#ed704a','#c13740'].map((c,i)=>'<stop offset="'+i/6+'" stop-color="'+c+'"/>').join('')+'</linearGradient></defs><rect x="'+X(380)+'" y="30" width="'+(X(750)-X(380))+'" height="174" fill="url(#rain)" opacity=".21"/>':''
+ for(let y=54;y<=204;y+=50)s+=line(45,y,453,y)
+ let pts='';for(let i=0;i<=408;i++){let n=lo+(hi-lo)*i/408,v=peaks.reduce((a,[m,h])=>a+h*Math.exp(-.5*((n-m)/width)**2),0);pts+=(45+i)+','+(204-v*146)+' '}
+ return svg(258,s+txt(12,18,'相对强度','start')+line(45,30,45,204)+ticks.map(n=>txt(X(n),225,n)).join('')+txt(245,250,unit)+'<polyline points="'+pts+'" fill="none" stroke="'+blue+'" stroke-width="3"/>'+peaks.map(([m,h])=>txt(Math.max(50,Math.min(X(m),440)),193-h*146,m)).join(''))
+}
+function spectrum(){let n=num('len'),d=num('don'),a=num('acc'),g=2.24+7.9/(n+.5)-.35*d-.45*a,e=g-.18,l=Math.round(1240/e)
+ put('lenV',n);put('donV',d.toFixed(2));put('accV',a.toFixed(2))
+ let chain='';for(let i=0;i<2*n-1;i++){let x=240+(i-n+.5)*20,y=i%2?43:25;chain+=line(x,y,x+20,68-y,ink,2)+(i%2?'':line(x,y+6,x+20,74-y,blue,2))}
+ put('chain',svg(70,chain)+arm('HOMO–LUMO 模型间隔 = 2.24 + 7.9/(N+0.5) − 0.35D − 0.45A　(eV)'))
+ let [name,c]=l<380?['近无色','#fff']:l<435?['黄绿','#d7db67']:l<480?['黄橙','#ffae36']:l<500?['橙红','#ee6737']:l<560?['紫红','#bf518e']:l<590?['蓝紫','#6549b0']:l<625?['蓝','#307acf']:l<750?['青绿','#31ad9d']:['近无色','#fff']
+ put('spec',plot(120,800,[[l,1]],25,[150,250,350,450,550,650,750],'λ / nm',true)+stats([['模型间隔',g.toFixed(2)],['峰能 / eV',e.toFixed(2)],['峰位 / nm',l],['透射近似',name]])+'<div class="swatch" style="background:'+c+'"></div><small>教学经验式，间隔单位 eV。为演示人为设峰能 = 模型间隔 − 0.18 eV，λmax ≈ 1240 / 峰能。差值不代表实测激子结合能。色带表示可见区，色块只按主峰分段估计，忽略带宽、浓度与照明。</small>')}
+function arm(t){return '<div class="formula">'+t+'</div>'}
+const info=['全部信息','占据态与电离','空态与电子亲和','激发与发色','局域形貌','键强与反馈','自旋与芳香性','电荷环境'],data=[
+['UV–Vis / 荧光','3','吸光度与发光强度随波长变化。','共轭、溶剂和聚集改变激发态。极性溶剂常使 π→π* 红移，氢键稳定 n 态可使 n→π* 蓝移。','E光子 ≈ 1240/λ(nm) eV。长波吸收边可估光学隙，吸收峰给强跃迁能。','理想 H/J 聚集常分别蓝移/红移，构象和振动也会移峰。荧光来自弛豫态。'],
+['UPS / XPS','17','光电子动能分布。UPS 看价区，XPS 看芯能级及价带。','占据态移除谱近似反映截面加权 DOS。薄膜 UPS 由二次电子截止算功函数，再加 HOMO 起始结合能求电离能。','接地样品 E_B = hν − E_k − Φ分析器。Φ样品 = hν − 谱宽（费米边至截止）。','芯能级位移也受充电、终态屏蔽影响。UPS 单独不给 LUMO，需 IPES 等补充。'],
+['循环伏安 CV','127','扫描工作电极电位，记录氧化及还原电流和回扫峰。','单电子起始电位粗估得失电子能量。改变扫速、看回扫峰与峰间距，评估自由基离子的时间尺度稳定性。','相对 Fc⁺/Fc，HOMO ≈ −(Eox,on + C)，LUMO ≈ −(Ered,on + C)，V 换算 eV。','C 常取 4.8 或 5.1，两能级平移 0.3 eV。回扫峰消失也可能因动力学或后续反应。'],
+['STM / nc-AFM','124','STM 记录隧穿电流或 dI/dV。nc-AFM 记录振频偏移。','弱耦合、简单针尖下 dI/dV 近似局域态密度。并五苯在隔离层上的共振图可对照轨道瓣。','样品相对针尖负偏压探占据态，正偏压探空态。小振幅 Δf 关联力梯度。','恒流图混合高度和电子信息。CO 针尖弯曲能产生键状衬度，不能直接读相位或键级。'],
+['IR / Raman','5','红外吸收与拉曼散射频移给出振动模式。','CO 得到 dπ 反馈后，2π* 占据增加，C–O 变软，伸缩波数降低。','ν̃ = √(k/μ)/(2πc)。IR 要求偶极矩变化，Raman 要求极化率变化。','同位素、桥式与端基、模式耦合和局部电场都会移峰。只在可比系列中排序。'],
+['EPR / ESR','6','磁场扫描下的微波共振、g 张量与超精细耦合。','比较不同核的 A 张量，结合计算约束 SOMO 相关自旋密度。','hν ≈ gμB B。一级近似 n 个等价 I 核给 2nI+1 条线，S = ½。','自旋极化与偶极项影响 A。快速弛豫和零场分裂可导致静默。'],
+['NMR','67','相对参照的核共振频率、裂分和耦合。','屏蔽与电子响应相关。芳环反磁环电流常使外侧质子去屏蔽、内侧屏蔽。','δ = (ν − νref)/ν₀ × 10⁶ ppm，去屏蔽通常使 δ 增大。','氢键、溶剂和局部各向异性也影响位移。单个化学位移不足以证明芳香性。']]
+function pills(id,arr){
+ return '<div class="strip"><input type="hidden" id="'+id+'" value="0">'+tabs(arr,0,id==='how'?'method':'question')+'</div>'
+}
+function method(i){$('how').value=i;filterM()}
+function question(i){$('ask').value=i;filterM()}
+function matrix(){put('view',head('EVIDENCE　/　03','从测量到轨道','从想知道的信息找仪器，或从手里的谱反查证据边界。')+'<section><div>想知道'+pills('ask',info)+'表征手段'+pills('how',['全部手段',...data.map(a=>a[0])])+''+btn('清空筛选','matrix()')+'</div>'+well('中性激发看光学隙。同一薄膜的自由电荷传输隙约为 IP − EA，通常比光学隙大。两者之差可在条件一致时估计激子束缚能。溶液 CV 含溶剂化与重组贡献，不能直接替代薄膜传输隙。')+card('Koopmans 近似','冻结 Hartree–Fock 轨道时，垂直电离能约等于 −εᵢ。实验得到多电子体系的能量差，轨道弛豫和相关会引入偏差。')+card('选律','电偶极跃迁需要非零跃迁偶极矩。常见近似要求 ΔS = 0，有反演中心时需 g ↔ u。振动耦合和自旋轨道耦合可借强度。')+'</section><div id="matches" class="grid"></div>')
+ $('view').insertAdjacentHTML('afterbegin','<details id="route" ontoggle="if(this.open)wave(phase)"><summary>四阶学习路线 · 4 个应用案例</summary><div id="course"></div></details>')
+ learn();filterM()}
+
+function filterM(){let a=num('ask'),b=num('how');
+ for(const id of ['ask','how'])$(id).parentNode.querySelectorAll('button').forEach((el,i)=>{
+  el.setAttribute('aria-pressed',el.classList.toggle('on',i===num(id)))
+ })
+ put('matches',data.map(([t,k,p,m,f,c],i)=>(!a||k.includes(a))&&(!b||i+1===b)?'<article><h2>'+t+'</h2><p><b>直接测量　</b>'+p+'</p><p><b>轨道推断　</b>'+m+'</p>'+arm(f)+'<p style="margin-top:12px"><b>注意　</b>'+c+'</p>'+(i===2?cvBox():'')+'</article>':'').join('')||well('两项没有直接对应关系。清空一项查看其他证据。'));if($('cvRead'))cvCalc()}
+function cvBox(){
+ return '<details><summary>动手算 · 更换真空参照</summary>'+range('ox','氧化起始 / V',0,2,.05,.6,'cvCalc')+range('red','还原起始 / V',-3,0,.05,-2,'cvCalc')+'<label>常数 C　<input id="fc" type="hidden" value="4.8"></label><div id="refs"></div><div id="cvRead"></div></details>'
+}
+function cvCalc(){
+ let o=num('ox'),r=num('red'),c=num('fc')
+ put('refs',[4.8,5.1].map(v=>btn(v+' eV',"$('fc').value="+v+";cvCalc()",v===c)).join(''))
+ put('oxV',o.toFixed(2));put('redV',r.toFixed(2))
+ put('cvRead',well('HOMO '+(-(o+c)).toFixed(2)+' eV　/　LUMO '+(-(r+c)).toFixed(2)+' eV<br>电化学间隔 '+(o-r).toFixed(2)+' eV，参照常数在相减时抵消。'))
+}
+const cases=[
+['顺磁气体','已知气体来自下列候选。磁测显示基态有两个未成对电子，独立结构证据支持双键。','价层共 12 e⁻　｜　自旋多重度 3',['N₂','O₂','F₂'],1,['先用价电子数筛选。','让两枚 π* 电子先平行分占。'],'O₂ 的两个 π* 各有一枚电子，S = 1。反键电子共 4 枚，含 σ*2s 的一对。N₂ 和 F₂ 分别为三键与单键，两者闭壳层。仅凭顺磁性还可能想到 B₂，需结合候选范围。'],
+['羰基的低音','同一金属、价态、几何、溶剂和同位素。叠加三个端基 CO 样品的 IR。哪种辅助配体使反馈最强？','L₁　2060　｜　L₂　2010　｜　L₃　1950 cm⁻¹',['L₁','L₂','L₃'],2,['只比较同一种伸缩模式。','波数平方与力常数成正比。'],'L₃ 对应最低波数。相对 L₁，k₃/k₁ ≈ (1950/2060)² ≈ 0.896。净供电子增强使金属更容易反馈至 CO 2π*。这不能单独分解辅助配体的 σ 给电子和 π 受电子贡献。'],
+['消失的电子','基态 CO 电离后平衡键长略缩短。哪个图像还能解释金属通常与碳端相连？','移除 5σ 电子　｜　Δrₑ < 0',['碳端 5σ 微反键，碳端 2π* 可受电子','氧端 5σ 强成键','从已占据 2π* 移走电子'],0,['先判断电离前 2π* 是否空着。','移除弱反键电子可使键缩短。'],'氧的 AO 较低，但多轨道 σ 混合留下碳端为主的 5σ。碳端既给出孤对，又接受金属 dπ 反馈。电离观察支持弱反键描述，不能据此定量推算轨道系数。'],
+['偏压翻面','隔离层上并五苯，针尖接地。已确认下图是最靠近费米能级的移除与加成共振，如何指认？','样品偏压　−1.8 V　｜　+1.3 V',['负压为空态，正压为占据态','负压为占据态，正压为空态','两峰间距就是光学隙'],1,['先确认电压是加在样品还是针尖。','负样品偏压时电子可从样品流向针尖。'],'负压共振图常近似 HOMO 形貌，正压对应 LUMO。隧穿探测带电激发，电压分配与基底屏蔽会改峰距。dI/dV 不提供波函数正负号。'],
+['发光层筛选','同种材料。溶液 CV 相对 Fc⁺/Fc，C 取 4.8。薄膜 UPS 功函数 4.5 eV，HOMO 起始结合能 0.9 eV。选出可信结论。','Eox +0.6 V　｜　Ered −2.0 V　｜　吸收边 540 nm',['峰位 460 nm 给光学隙 2.70 eV','激子结合能精确为 0.30 eV','CV 估 −5.4 / −2.8 eV，UPS 支持电离能 5.4 eV'],2,['还原电位带负号，代入后再整体取负。','光学边用 540 nm。比较溶液和薄膜时检查物态。'],'CV 间隔 2.60 eV，薄膜光学边约 2.30 eV，UPS 给 4.5 + 0.9 = 5.4 eV。两种电离估计相符，但不能把跨物态差值当作束缚能。需同膜 IPES 等补电子亲和能。筛 OLED 还要看发射、量子产率与主体三重态限域。']]
+let ci=0,state=restore('cases',cases.map(()=>({h:0,a:-1,done:false})))
+function caseGo(i){ci=i;openPage(3)}
+function game(){
+ save('cases',state)
+ let score=state.reduce((s,x,j)=>s+(x.done&&x.a===cases[j][4]?20-4*x.h:0),0),x=state[ci],[t,p,d,opts,key,hints,why]=cases[ci]
+ let fig=[svg(108,line(60,76,420,76)+[0,1].map(j=>txt(144+192*j,38,'↑')+line(86+192*j,48,202+192*j,48,blue,4)+txt(144+192*j,98,'未成对电子 '+(j+1))).join('')),plot(2120,1900,[[2060,.83],[2010,.95],[1950,.8]],6,[2100,2050,2000,1950,1900],'IR · 波数 / cm⁻¹'),svg(86,txt(95,50,'CO')+line(132,44,344,44,blue,3)+txt(240,30,'移除 5σ 电子')+txt(343,49,'❯')+txt(392,50,'CO⁺')),plot(-3,3,[[-1.8,.9],[1.3,1]],.15,[-3,-2,-1,0,1,2,3],'dI/dV · 样品偏压 / V'),plot(320,620,[[460,1]],30,[350,400,450,500,550,600],'UV–Vis · λ / nm')][ci]
+ put('view','<div class="cases">'+tabs(cases.map((_,j)=>(state[j].done?(state[j].a===cases[j][4]?'✓':'×'):'')+'案件 '+(j+1)),ci,'caseGo')+'</div><div class="spread rank"><small>每案 20 分 · 答错 0 分 · 可重练</small><b>'+(score>=80?'首席侦探':score>=40?'谱图分析师':'见习侦探')+'　'+score+' / 100</b></div><div class="grid"><section><div class="spread file"><div class="ey">CASE 0'+(ci+1)+'　/　模拟档案</div>'+(!x.done&&x.h<2?btn('查看线索 '+(x.h+1)+'　−4 分','hint()'):'')+'</div><h2>'+t+'</h2><p>'+p+'</p>'+arm(d)+fig+(x.h?'<details open><summary>已解锁线索</summary>'+hints.slice(0,x.h).map(well).join('')+'</details>':'')+'</section><section><h3>你的判断</h3>'+opts.map((o,j)=>'<button class="answer '+(x.done?(j===key?'ok':j===x.a?'bad':''):x.a===j?'on':'')+'" onclick="pick('+j+')" '+(x.done?'disabled':'')+'>'+'ABC'[j]+'　'+o+'</button>').join('')+(x.done?well('<b>'+(x.a===key?'答对了　+'+(20-x.h*4)+' 分':'本案 0 分 · 正解 '+'ABC'[key])+'</b><br>'+why)+btn('重练本案','retry()')+' '+btn(ci===4?'回到首案':'进入下一案 →','caseGo('+((ci+1)%5)+')',true):'<button class="go" onclick="submitCase()" '+(x.a<0?'disabled':'')+'>提交判断</button>')+'</section></div>')
+}
+function hint(){let x=state[ci];if(!x.done&&x.h<2)x.h++;game()}
+function pick(j){if(!state[ci].done)state[ci].a=j;game()}
+function submitCase(){if(state[ci].a>=0)state[ci].done=true;game();document.querySelector('.answer.ok').scrollIntoView({block:'center'})}
+function retry(){state[ci]={h:0,a:-1,done:false};game()}</script><script src="./app.js"></script></body></html>
