@@ -1,0 +1,211 @@
+'use strict'
+let delay
+function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(delay);delay=setTimeout(()=>$('toast').hidden=true,3200)}
+const panels=['room','reader','studio','lab','mail'],paths=[
+'M3 7V4h7l2 3h9v13H3ZM3 10h18m-12 4h6',
+'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+'M3 16v-4a9 9 0 0 1 18 0v4M3 14h4v7H5q-2 0-2-2ZM21 14h-4v7h2q2 0 2-2Z',
+'M9 3h6m-5 0v7L4 20q0 1 1 1h14q1 0 1-1l-6-10V3M8 14h8',
+'M3 4h18v14H10l-6 4v-4H3ZM7 9h10m-10 4h6']
+const labels=['档案室','小说','播客','实验破案','意见箱']
+let tab=0,vol=seasons.find(s=>s.id===restore('vol','S1')&&s.chapters)||seasons[0]
+let chapter=restore(vol.id+'chapter',0),episode=restore(vol.id+'episode',0),night=restore('night',false),size=restore('size',19)
+const serial=s=>'卷'+('一二三四五六七八九'[seasons.indexOf(s)]||s.id)
+const completed=restore('done',{})
+function mark(k){completed[vol.id+k]=true;save('done',completed)}
+function go(n,context){
+ if(tab===1)save(vol.id+'pos'+chapter,scrollY)
+ if(tab===2&&n!==2)stopAudio()
+ if(n===4&&!context&&tab!==4)context=currentContext()
+ tab=n
+ document.body.classList.toggle('night',n===1&&night)
+ panels.forEach((id,i)=>$(id).hidden=i!==n)
+ $('dock').firstElementChild.innerHTML=labels.map((t,i)=>btn('<svg viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>'+t,'go('+i+')',i===n)).join('')
+ if(n===0)archive()
+ if(n===1)readChapter(chapter)
+ if(n===2&&!$('player'))listen(episode)
+ if(n===3){if(!$('view').children.length)openPage(0);else if($('cloud'))wave(phase)}
+ if(n===4&&context)mailbox(context)
+ window.scrollTo(0,n===1?restore(vol.id+'pos'+chapter,0):0)
+}
+function activate(i,n){
+ if(vol!==seasons[i]){
+  stopAudio();put('studio','');vol=seasons[i];save('vol',vol.id)
+  chapter=restore(vol.id+'chapter',0);episode=restore(vol.id+'episode',0)
+ }
+ go(n)
+}
+function archive(){
+ const opened=seasons.filter(v=>v.chapters)
+ const count=opened.reduce((sum,v)=>sum+v.chapters.length+v.episodes.length,0)+cases.length
+ const done=Object.keys(completed).length+state.filter((x,i)=>x.done&&x.a===cases[i][4]).length
+ const cards=seasons.map((s,i)=>s.chapters?
+ `<div class="cover"><div class="label">CHEMNOIR LAB　/　${serial(s)}</div><h1>${s.book}</h1><p>${s.name}</p>
+ <button onclick="activate(${i},1)">${restore(s.id+'chapter',null)===null?'开始阅读':'继续阅读'}　→</button><button onclick="activate(${i},2)">听播客</button></div>`:
+ `<div class="volume"><span class="volno">0${i+1}</span><div><div class="label">${serial(s)} · 即将解锁</div><b>${s.name}</b><small>${s.topics}</small></div><button onclick="go(4,'[预留专题·${serial(s)} ${s.name}]')">催更</button></div>`)
+ put('room',cards.filter((_,i)=>seasons[i].chapters).join('')+
+ `<div class="progress"><div class="spread"><b>调查进度　${done} / ${count}</b><small>读完章节 · 听完播客 · 破案答对</small></div><progress value="${done}" max="${count}"></progress></div>
+ <div class="spread"><h2>后续卷宗</h2><small>COMING SOON</small></div><div class="shelf">${cards.filter((_,i)=>!seasons[i].chapters).join('')}</div>
+ <details><summary>在 iPhone 上安装与离线使用</summary><p>用 Safari 打开 HTTPS 站点，轻点分享 → 添加到主屏幕 → 作为网页 App 打开 → 添加。从桌面首次打开请保持联网，等右上角显示“离线包已就绪”再断网。系统清理缓存后需重新联网。</p></details>
+ <small>原创虚构案件 · 教学模拟数据　／　老陈与小周由本机语音合成</small>`)
+}
+function chooser(i,podcast=false){
+ return '<select aria-label="'+(podcast?'播客期数':'小说章节')+'" onchange="'+(podcast?'listen':'changeChapter')+'(+this.value)">'+vol.chapters.map(([t],j)=>`<option value="${j}" ${i===j?'selected':''}>${completed[vol.id+(podcast?'p':'r')+j]?'✓ ':''}第 ${j+1} ${podcast?'期':'章'}　${t}</option>`).join('')+'</select>'
+}
+function changeChapter(i){save(vol.id+'pos'+chapter,scrollY);readChapter(i);window.scrollTo(0,restore(vol.id+'pos'+i,0))}
+function readChapter(i){
+ chapter=i;save(vol.id+'chapter',i)
+ const [title,place,body]=vol.chapters[i]
+ put('reader',chooser(i)+`<div class="spread"><span class="label">${vol.book} / 0${i+1}</span><div class="row"><button onclick="font(-1)">A−</button><button onclick="font(1)">A＋</button><button onclick="toggleNight(this)">${night?'日间':'夜读'}</button></div></div>
+ <h1>${title}</h1><div class="label">${place}</div>
+ <div id="story">${body.split('\n').map(t=>'<p>'+t.replace(/【(.*?)】/g,'<button class="term" onclick="memoryCard(this.textContent)">$1</button>')+'</p>').join('')}</div>
+ <div class="row"><button class="go" onclick="finishChapter()">${i+1<vol.chapters.length?'已读完 · 下一章 →':'读完全卷 · 回档案室'}</button>
+ <button onclick="if(episode!==chapter)listen(chapter);go(2)">🎧 听本章配套播客</button><button onclick="vol.experiment(chapter)">🧪 去实验台验证</button><button onclick="opine()">📝 对本章提意见</button></div>`)
+ font(0)
+}
+function finishChapter(){
+ mark('r'+chapter)
+ if(chapter+1<vol.chapters.length)changeChapter(chapter+1)
+ else go(0)
+}
+function toggleNight(el){night=!night;save('night',night);document.body.classList.toggle('night',night);el.textContent=night?'日间':'夜读'}
+function font(delta){size=Math.min(27,Math.max(16,size+delta));save('size',size);$('story').style.setProperty('--size',size+'px')}
+function memoryCard(t){
+ const sheet=$('sheet');sheet.querySelector('h2').textContent=t;sheet.querySelector('p').textContent=glossary[t];sheet.showModal()
+}
+$('sheet').onclick=e=>{if(e.clientY<$('sheet').getBoundingClientRect().top)$('sheet').close()}
+function verifyChapter(i){
+ go(3)
+ if(i===0)return jump(5)
+ if(i===1){stage=2;openPage(0);$('back').scrollIntoView({block:'center'});return}
+ openPage(2);$('how').value=[0,0,3,4,6][i];filterM()
+ if(i===2)$('cvRead').closest('details').open=true
+}
+let speed=restore('speed',1),speaking=false,voiceIndex=0
+const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+function stopVoice(){speaking=false;if(window.speechSynthesis)speechSynthesis.cancel()}
+function stopAudio(){if($('player'))$('player').pause();stopVoice();if($('toggle'))$('toggle').textContent='▶ 播放'}
+function listen(i){
+ if($('player')){const old=$('player');old.onpause=old.ontimeupdate=old.onerror=old.onloadedmetadata=null}
+ stopAudio();episode=i;save(vol.id+'episode',i)
+ const ep=vol.episodes[i]
+ put('studio',chooser(i,true)+`<div class="cover"><div class="label">录音室 / EP 0${i+1}</div><h1>${vol.chapters[i][0]}</h1><small>老陈 × 小周　·　普通话合成音频</small>
+ <audio id="player" preload="metadata" playsinline></audio>
+ <input type="range" aria-label="播放进度" id="seek" min="0" max="${ep.duration}" step=".01" value="0" oninput="seekTo(+this.value)">
+ <div class="spread"><button id="toggle" onclick="togglePlay()">▶ 播放</button><span id="timer"></span><select id="rate" aria-label="倍速" onchange="setRate(+this.value)">${[.75,1,1.25,1.5].map(x=>'<option value="'+x+'" '+(speed===x?'selected':'')+'>'+(x===1?'1.0':x)+'×</option>').join('')}</select></div></div>
+ <div id="fallback" hidden class="box">音频无法播放，可尝试 Web Speech 系统朗读，离线取决于本机语音。<button onclick="speakLine(voiceIndex)">朗读字幕</button></div>
+ <div class="spread" style="margin:18px 0"><b>双人字幕 · 点句跳转</b><button onclick="opine()">本期提意见</button></div>
+ ${ep.lines.map((s,j)=>`<button class="line" onclick="seekTo(${ep.times[j]});if($('player').paused&&!speaking)togglePlay()"><b>${j%2?'小周':'老陈'}<br><small>${clock(ep.times[j])}</small></b>${s}</button>`).join('')}`)
+ const a=$('player')
+ a.onloadedmetadata=()=>{a.playbackRate=speed;sync(a.currentTime)}
+ a.ontimeupdate=()=>{if(!speaking)sync(a.currentTime)}
+ a.onplay=()=>$('toggle').textContent='Ⅱ 暂停'
+ a.onpause=()=>{if(!speaking)$('toggle').textContent='▶ 播放'}
+ a.onerror=()=>$('fallback').hidden=false
+ a.onended=()=>{mark('p'+i);toast('本期已听完')}
+ a.src=ep.url;sync(0);window.scrollTo(0,0)
+}
+function sync(t){
+ const ep=vol.episodes[episode],prev=voiceIndex
+ $('seek').value=t;$('timer').textContent=clock(t)+' / '+clock(ep.duration)
+ voiceIndex=ep.times.reduce((n,x,i)=>t>=x?i:n,0)
+ document.querySelectorAll('.line').forEach((el,i)=>el.classList.toggle('active',i===voiceIndex))
+ if(tab===2&&prev!==voiceIndex&&(speaking||!$('player').paused)){
+  const el=document.querySelector('.line.active'),r=el.getBoundingClientRect()
+  if(r.bottom>innerHeight-$('dock').offsetHeight||r.top<document.querySelector('#studio .cover').getBoundingClientRect().bottom)
+   el.scrollIntoView({block:'start',behavior:'smooth'})
+ }
+}
+function seekTo(t){sync(t);if(speaking)speakLine(voiceIndex);else if(!$('player').error)$('player').currentTime=t}
+function setRate(x){speed=x;save('speed',x);$('player').playbackRate=x;if(speaking)speakLine(voiceIndex)}
+async function togglePlay(){
+ const a=$('player')
+ if(speaking)return stopAudio()
+ if(!a.paused)return a.pause()
+ if(a.error)return speakLine(voiceIndex)
+ try{a.playbackRate=speed;await a.play()}catch{if(a===$('player'))$('fallback').hidden=false}
+}
+let utterance
+function speakLine(j){
+ stopAudio()
+ if(!window.speechSynthesis)return toast('系统朗读不可用，请阅读下方字幕')
+ const ep=vol.episodes[episode]
+ if(j>=ep.lines.length){mark('p'+episode);return}
+ speaking=true;sync(ep.times[j]);$('toggle').textContent='停止朗读'
+ const u=utterance=new SpeechSynthesisUtterance(ep.lines[j])
+ u.lang='zh-CN';u.rate=speed
+ u.onend=()=>{if(speaking&&u===utterance)speakLine(j+1)}
+ u.onerror=()=>{if(speaking&&u===utterance){stopAudio();toast('未能朗读，请检查中文语音包')}}
+ speechSynthesis.speak(u)
+}
+const tags=['太难了/补基础','太浅了/上硬度','想加表征或案例','小说剧情建议','播客节奏/口吻','催更新卷','界面/Bug']
+let notes=restore('notes',[]),target=''
+function currentContext(){
+ let part=['学习路线 · '+['原子到分子','双原子能级','共轭与配位','应用案例库'][stage],bench?'共轭调色板':'双原子调节器 '+names[mol],'表征对照 '+($('how')?.selectedOptions[0]?.text||''),'光谱侦探第'+(ci+1)+'关 '+cases[ci][0]][page]
+ return ['[档案室]',`[${serial(vol)}·小说第${chapter+1}章 ${vol.chapters[chapter][0]}]`,`[${serial(vol)}·播客第${episode+1}期 ${vol.chapters[episode][0]} ${clock(+$('seek')?.value||0)}]`,'[卷一·'+part+']'][tab]
+}
+function opine(){go(4,currentContext())}
+function mailbox(ctx){
+ target=ctx
+ const draft=restore('draft'+ctx,{body:'',tags:ctx.includes('预留')?[5]:[]})
+ put('mail',`<div class="label">CHEMNOIR / FEEDBACK</div><h1>意见箱</h1><div class="box"><b id="target"></b>
+ <div class="row" id="tags" style="margin-top:14px">${tags.map((t,i)=>btn(t,'tagNote(this)',draft.tags.includes(i))).join('')}</div>
+ <textarea rows="4" maxlength="1800" id="request" placeholder="哪里卡住了？希望下一版怎么改？" oninput="saveDraft()"></textarea>
+ <button class="go" onclick="addNote()">保存并生成迭代单</button>
+ <p class="note">意见仅保存在这台设备上。分享、复制或提交 Issue 后，可手动勾选已发。</p></div>
+ <details><summary>配置 GitHub 仓库</summary><input type="url" id="repo" placeholder="https://github.com/用户名/仓库名"><button onclick="setRepo()">保存仓库</button><p>公开仓库的 Issue 人人可见，提交前请移除隐私信息。</p></details>
+ <h2>历史意见</h2><div id="history"></div>`)
+ $('target').textContent=ctx;$('request').value=draft.body;$('repo').value=restore('repo','');listNotes()
+}
+function tagNote(el){el.setAttribute('aria-pressed',el.classList.toggle('on'));saveDraft()}
+function draftData(){return {body:$('request').value,tags:[...$('tags').children].flatMap((el,i)=>el.matches('.on')?[i]:[])}}
+function saveDraft(){save('draft'+target,draftData())}
+function addNote(){
+ const d=draftData()
+ if(!d.body.trim()&&!d.tags.length)return toast('请选择标签或填写意见')
+ const next=[{...d,ctx:target,date:new Date().toLocaleString('zh-CN'),sent:false},...notes]
+ if(!save('notes',next))return
+ notes=next;save('draft'+target,{body:'',tags:[]});mailbox(target);$('history').scrollIntoView();toast('已保存在本机')
+}
+function ticket(n){return ['《物相侦探局》迭代单',n.ctx,n.date,'分类｜'+(n.tags.map(i=>tags[i]).join('、')||'其他'),'需求｜'+(n.body.trim()||n.tags.map(i=>tags[i]).join('、')),'验收｜复核科学口径，验证手机操作和离线可用性。'].join('\n')}
+function listNotes(){
+ put('history',notes.map((n,i)=>`<div class="box"><pre id="ticket${i}"></pre><div class="row"><button onclick="shareNote(${i})">系统分享</button><button onclick="copyNote(${i})">复制迭代单</button><button onclick="issue(${i})">GitHub Issue ↗</button></div><div class="spread"><label><input type="checkbox" ${n.sent?'checked':''} onchange="notes[${i}].sent=this.checked;save('notes',notes)"> 已发给团队</label><button onclick="deleteNote(${i})">删除</button></div></div>`).join('')||'<p>还没有意见。</p>')
+ notes.forEach((n,i)=>$('ticket'+i).textContent=ticket(n))
+}
+function deleteNote(i){if(confirm('删除这条本机意见？')){notes.splice(i,1);save('notes',notes);listNotes()}}
+async function copyNote(i){
+ try{await navigator.clipboard.writeText(ticket(notes[i]))}
+ catch{
+  const range=document.createRange();range.selectNodeContents($('ticket'+i))
+  const sel=getSelection();sel.removeAllRanges();sel.addRange(range)
+  try{if(!document.execCommand('copy'))throw Error()}catch{return toast('已选中迭代单，请长按复制')}
+ }
+ toast('迭代单已复制')
+}
+async function shareNote(i){
+ if(!navigator.share)return copyNote(i)
+ try{await navigator.share({title:'物相侦探局迭代单',text:ticket(notes[i])})}catch(e){if(e.name!=='AbortError')copyNote(i)}
+}
+function setRepo(){
+ const url=$('repo').value.trim().replace(/\/$/,'').replace(/\.git$/,'')
+ if(!/^https:\/\/github\.com\/[\w-]+\/[\w.-]+$/.test(url)||/\/\.{1,2}$/.test(url))return toast('请填写完整 GitHub 仓库网址')
+ if(save('repo',url))toast('已保存仓库')
+}
+function issue(i){
+ const url=restore('repo','')
+ if(!url){$('repo').parentNode.open=true;$('repo').focus();return toast('请先配置仓库')}
+ const n=notes[i]
+ window.open(url+'/issues/new?'+new URLSearchParams({title:n.ctx+' '+(n.tags.map(j=>tags[j]).join(' ')||'改进建议'),body:ticket(n)}),'_blank','noopener')
+}
+go(0)
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ const sw=navigator.serviceWorker
+ let active=!!sw.controller
+ sw.addEventListener('controllerchange',()=>{if(active)location.reload();active=true})
+ sw.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+  function check(){if(reg.installing)reg.installing.addEventListener('statechange',e=>{if(e.target.state==='redundant')$('status').textContent='缓存失败 · 请联网重试'})}
+  check();reg.addEventListener('updatefound',check)
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine)reg.update().catch(()=>{})})
+  return sw.ready
+ }).then(()=>{$('status').textContent='● 离线包已就绪'}).catch(()=>$('status').textContent='缓存失败 · 请联网重试')
+}else $('status').textContent='离线安装需要 HTTPS'
