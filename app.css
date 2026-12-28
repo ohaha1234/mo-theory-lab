@@ -43,7 +43,7 @@ small{font-size:10.5px;color:var(--gold);letter-spacing:.16em;text-transform:upp
 sub,.info,.locate,.album{display:block;font-size:13px;line-height:1.5}
 sub,em,.info,.locate,.time{color:var(--muted)}
 .row,.overview,.future,.seg,.chips,.stats,.crumb{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.grid,.listen{display:grid;gap:24px}
+.grid{display:grid;gap:24px}
 section,.cover,details.quiz,#library{background:var(--surface);border:var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px 17px;margin-bottom:24px}
 .grid>section,.grid>div>section:last-child,.cover{margin:0}
 .overview{width:100%;padding:0;justify-content:start;gap:10px;color:var(--muted);font-size:13px}
@@ -68,7 +68,7 @@ section:has(>.future){padding-block:3px}
 .seg{margin:6px 0 24px;gap:8px}
 .seg button,.chips button,.filters>button{font-size:13px;min-height:34px;border:var(--line);border-radius:999px;padding:0 11px}
 .seg button{flex:1;font-size:14px;min-height:38px;padding:0}
-.on,.primary,.round,.pair .primary,#toast{background:var(--ink);color:var(--reverse)}
+.on,.primary,.pair .primary,#toast{background:var(--ink);color:var(--reverse)}
 #desk .spread:not(.mol),.places{position:relative;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:18px;margin:0 0 24px;border-bottom:var(--line);justify-content:space-between}
 @media(max-width:520px){
  .places{gap:22px;mask-image:linear-gradient(to right,black 92%,transparent)}
@@ -104,15 +104,9 @@ canvas,img{width:100%;border-radius:10px;display:block;margin:10px 0}
 .term{color:var(--ink);border-bottom:1px dashed}
 summary{padding:12px 0;font-weight:600}
 .serif,section:has(.grades) h2,#shelf h3,blockquote,.example,.quiz strong{font-family:var(--serif)}
-.player section{padding:9px 18px 6px;margin-bottom:0}
-.player h2{font-size:30px;line-height:1.17;font-weight:500;margin:0 0 6px}
 .time{margin-top:-5px}
-.transport button{font:14px var(--mono)}
-.round{width:52px;height:52px;border-radius:50%}
-.round svg{width:22px;height:22px}
 .info{border-top:var(--line);margin-top:10px;font-size:12px}
 .info button{font-size:13px}
-.listen h3{margin:0 0 10px}
 article{display:flex;gap:10px;padding:14px 10px;border-radius:14px;border:1px solid transparent}
 article.live{background:var(--surface);border:var(--line);box-shadow:inset 3px 0 var(--gold)}
 .stamp{flex:none;align-self:start;color:var(--muted);flex-direction:column;font-size:11px;padding:0}
@@ -169,12 +163,11 @@ section.stats{background:var(--surface);margin:0 0 16px;padding:20px 4px}
 @media(min-width:760px){
 main,header{width:min(100% - 80px,960px)}
 header{padding:20px 0}
-.grid,.listen{grid-template-columns:1fr 1fr;gap:28px}
+.grid{grid-template-columns:1fr 1fr;gap:28px}
 .cover{min-height:260px;padding:30px}
 .cover h2{font-size:clamp(23px,3.15vw,32px);margin-top:32px}
 .cover sub,.cover footer{font-size:14px}
 #desk .places{gap:24px}
-.player{position:sticky;top:22px;align-self:start}
 #instrument,main:has(#library),.tools{max-width:760px;margin-inline:auto}
 dialog{bottom:auto;top:50%;transform:translateY(-50%);border-radius:14px}
 }

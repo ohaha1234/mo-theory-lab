@@ -58,7 +58,7 @@ function navigate(n,ctx){
  resetView()
  ;[home,review,capture,feedback][tab]()
 }
-function resetView(){audio.pause();clip.pause();audio.ontimeupdate=null;window.speechSynthesis?.cancel();modal.close();$('toast').hidden=true;scrollTo(0,0)}
+function resetView(){clip.pause();window.speechSynthesis?.cancel();modal.close();$('toast').hidden=true;scrollTo(0,0)}
 function contextLabel(){
  if(domain<0)return ['领域','复习','采集','反馈'][tab]
  return [domains[domain].title,Object.keys(domains[domain].sections)[section],document.querySelector('[data-context]')?.dataset.context].filter(Boolean).join(' · ')
@@ -153,7 +153,7 @@ function historyList(f){
 function removeItem(f,i){
  if(confirm('删除这条本机记录？')&&save(f?'notes':'enPhotos',records(f).filter((_,j)=>i!==j)))historyList(f)
 }
-const ticket=v=>['Studio v6.1 迭代单',v.date,'来源｜'+v.ctx,'分类｜'+v.tags.join(' / '),'建议｜'+v.body].join('\n')
+const ticket=v=>['Studio v6.2 迭代单',v.date,'来源｜'+v.ctx,'分类｜'+v.tags.join(' / '),'建议｜'+v.body].join('\n')
 async function shareItem(f,i,copy=false){
  const v=records(f)[i],text=f?ticket(v):'学习素材｜'+v.text+'\n请结合'+(v.src?'照片和':'')+'主题制作专业案例、术语辨析与主动回想题。',payload={title:f?'迭代单':'定制学习素材',text}
  try{

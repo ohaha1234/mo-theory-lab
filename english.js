@@ -40,43 +40,7 @@ function transcript(line,j){
  }
  return out+esc(line.slice(last))
 }
-function podcast(en,i=0){
- english=en;ep=i;current=0;tokens=[];loop=false
- const e=episode(),title=en?e.title:cases[i][0],step=en?10:15
- put('desk',`<div class="listen"><div class="player" data-context="${esc(title)}">${panel(`<div class="row"><small>${en?'EN':'CN'}-0${i+1}　/　${en?'ENGLISH':'中文双人播客'}</small>${B(icon('list')+'剧集','episodeList()')}</div>
- <h2 class="serif">${title}</h2>
- <input type="range" aria-label="播放进度" id="seek" step=".01" min="0" max="${e.duration}" value="0" oninput="jump(+this.value)">
- <div class="row time"><em id="elapsed">0:00</em><em>${clock(e.duration)}</em></div>
- <div class="row transport">${B(speed.toFixed(2).replace(/0$/,'')+'×','cycle(this)')}
- ${B('−'+step+'s','jump(audio.currentTime-'+step+')')}
- ${B(icon('play'),'togglePlay()','round','id="toggle" aria-label="播放或暂停"')}
- ${B('+'+step+'s','jump(audio.currentTime+'+step+')')}
- ${B(icon('loop')+'单句循环','loop=!loop;this.classList.toggle("on",loop);if(loop)playLine(current)','','aria-label="单句循环" title="单句循环"')}</div>
- ${en?`<div class="row info"><span>点词查义 · 点时间重听</span>${B(translated?'隐藏中文译文':'显示中文译文','translateLines(this)','link')}</div>`:''}`)}</div>
- <div><h3>逐句原文 <em>${pad(e.lines.length)}</em></h3><div id="lines" class="${translated?'cn':''}">${e.lines.map((l,j)=>`<article id="l${j}" class="${j?'':'live'}">${B(icon('play')+clock(e.times[j]),'playLine('+j+')','stamp')}<div><small>${en?['SAM','DAN'][j%2]:['老陈','小周'][j%2]}</small><div class="sentence">${en?transcript(l,j):B(l,'playLine('+j+')')}</div>${en?'<p>'+e.zh[j]+'</p>':''}</div></article>`).join('')}</div></div></div>`)
- audio.src=e.url;audio.playbackRate=speed
- audio.onplay=()=>put('toggle',icon('pause'))
- audio.onpause=()=>{if($('toggle'))put('toggle',icon('play'))}
- audio.ontimeupdate=()=>syncLine(audio.currentTime)
- audio.onended=()=>{if(loop&&$('lines'))playLine(current)}
-}
-function episodeList(){sheet('剧集列表',(english?enEpisodes:episodes).map((e,i)=>B(pad(i+1)+'　'+(english?e.title:cases[i][0]),`modal.close();podcast(english,${i})`,'future')).join(''))}
-function translateLines(b){translated=$('lines').classList.toggle('cn');b.textContent=translated?'隐藏中文译文':'显示中文译文'}
-function cycle(b){speed=speed===1?1.25:speed===1.25?.75:1;audio.playbackRate=speed;b.textContent=(speed===1?'1.0':speed)+'×'}
 function safePlay(a){a.play().catch(e=>{if(e.name!=='AbortError')toast('音频暂不可用')})}
-function togglePlay(){clip.pause();audio.paused?safePlay(audio):audio.pause()}
-function jump(t){audio.currentTime=Math.min(episode().duration,Math.max(0,t));syncLine(audio.currentTime,true)}
-function playLine(j){clip.pause();jump(episode().times[j]);safePlay(audio)}
-function syncLine(t,manual=false){
- const e=episode()
- if(!manual&&loop&&t>=(e.times[current+1]??e.duration)){audio.currentTime=e.times[current];return}
- $('seek').value=t;put('elapsed',clock(t))
- let j=e.times.filter(x=>x<=t+.001).length-1
- if(j<0||current===j)return
- $('l'+current).classList.remove('live');current=j
- const el=$('l'+j);el.classList.add('live')
- if(!manual&&!modal.open&&!audio.paused)el.scrollIntoView({block:'center',behavior:'smooth'})
-}
 function speak(t,r=1){
  audio.pause();clip.pause()
  if(!window.speechSynthesis)return toast('本机未启用朗读')
