@@ -479,9 +479,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
  let active=!!sw.controller
  sw.addEventListener('controllerchange',()=>{if(active)location.reload();active=true})
  sw.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
-  function check(){if(reg.installing)reg.installing.addEventListener('statechange',e=>{if(e.target.state==='redundant')$('status').textContent='缓存失败 · 请联网重试'})}
-  check();reg.addEventListener('updatefound',check)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine)reg.update().catch(()=>{})})
   return sw.ready
- }).then(()=>{$('status').textContent='离线就绪'}).catch(()=>$('status').textContent='缓存失败 · 请联网重试')
-}else $('status').textContent='离线安装需要 HTTPS'
+ }).catch(()=>{})
+}
