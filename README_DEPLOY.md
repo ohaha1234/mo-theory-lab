@@ -1,20 +1,8 @@
-# 物相侦探局 · 从电脑到 iPhone
+# Dr. Li Studio v6.0
 
-**Ying 部署一次，两个人各自在手机上安装。** 无需构建。部署包只包含运行文件，公开发布后任何人都可能访问小说和音频。
+将 ChemNoir-Lab.zip 解压到同一 HTTPS 站点目录，保留 audio、data、icons 的相对路径。无需构建。iPhone Safari 打开站点，通过分享菜单添加到主屏幕。从主屏幕联网启动一次，待资源下载完成后再切换飞行模式验证音频。系统清理站点数据会移除缓存和本机记录。
 
-### 用 GitHub Pages 发布
-1. 解压 `ChemNoir-Lab.zip`。在 GitHub 新建空的公开仓库，例如 `chemnoir`，默认分支用 `main`。
-2. 点 **uploading an existing file**，把解压后的文件和 `audio`、`data`、`icons` 三个目录一起拖进去，提交。确认仓库首页能直接看到 `index.html`。
-3. 在 **Settings → Pages → Deploy from a branch** 选 **main → /(root) → Save**。发布完成后点 **Visit site**，把这个 HTTPS 地址发给家人。[GitHub 发布说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
-
-### 在 iPhone 上安装
-![Safari 操作示意图](./icons/install.svg)
-
-用 Safari 打开刚才的网址，点分享 → 添加到主屏幕 → 添加。找不到时到分享列表底部的“编辑操作”里添加。若出现“作为网页 App 打开”，保持开启。[Apple 操作说明](https://support.apple.com/zh-cn/guide/iphone/iphea86e5236/ios)
-
-从主屏幕打开一次，联网等右上角显示 **离线包已就绪**。开飞行模式，重开 App 试读、听播客和破案。本地文件双击无法安装。系统清缓存后需重新联网。
-
-### 提意见和更新
-在章节、播客或关卡点提意见，保存后选系统分享 → 微信 → 联系人，或复制迭代单。GitHub Issue 需先配置仓库网址，再核对提交。历史意见和进度仅存本机，不会自动发送或跨设备同步，清理网站数据前先复制重要意见。
-
-每次发布请同时更新 `sw.js` 的版本号。新增卷在 `data/seasons.js` 登记，并把新增脚本和音频加入页面与缓存清单。联网重开后新版缓存完整才会自动切换。
+- 称呼、复习、定位绑定、照片和反馈仅保存在当前浏览器。更换域名或浏览器不会自动迁移。旧版自动练习记录保留在原存储键。
+- 分享前核对照片及备注。GitHub Issue 链接会将迭代单带至已配置仓库的新建页面。复习页 JSON 仅备份复习库、策略与事件。
+- 案例为教学推演。能级纵轴、吸收峰形、红外位移和针尖图采用简化模型，不用于定量鉴定。
+- macOS 可用 Python 3.9 运行 python3 scripts/synthesize.py 重建英文音频。回归脚本 node scripts/test.cjs 使用本机 Codex 运行时的 Playwright 和 Chrome。
