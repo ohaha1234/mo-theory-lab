@@ -1,5 +1,5 @@
 const well=t=>'<div class="well">'+t+'</div>',range=(id,t,a,b,s,v,f)=>'<label for="'+id+'"><output id="'+id+'V"></output>'+t+'</label><input type="range" id="'+id+'" min="'+a+'" max="'+b+'" step="'+s+'" value="'+v+'" oninput="'+f+'()">',num=id=>+$(id).value;
-const line=(x,y,u,v,c='#b9c6da',w=1,d='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>',txt=(x,y,s,a='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'">'+s+'</text>';
+const line=(x,y,u,v,c='var(--weak)',w=1,d='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>',txt=(x,y,s,a='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'">'+s+'</text>';
 const data=[
 ['UV–Vis / 荧光','3','吸光度与发光强度随波长变化。','共轭、溶剂和聚集改变激发态。极性溶剂常使 π→π* 红移，氢键稳定 n 态可使 n→π* 蓝移。','E光子 ≈ 1240/λ(nm) eV。长波吸收边可估光学隙，吸收峰给强跃迁能。','理想 H/J 聚集常分别蓝移/红移，构象和振动也会移峰。荧光来自弛豫态。'],
 ['UPS / XPS','17','光电子动能分布。UPS 看价区，XPS 看芯能级及价带。','占据态移除谱近似反映截面加权 DOS。薄膜 UPS 由二次电子截止算功函数，再加 HOMO 起始结合能求电离能。','接地样品 E_B = hν − E_k − Φ分析器。Φ样品 = hν − 谱宽（费米边至截止）。','芯能级位移也受充电、终态屏蔽影响。UPS 单独不给 LUMO，需 IPES 等补充。'],
@@ -57,16 +57,16 @@ function levels(){
  const rows=one?[['σ1s',1,1],['σ*1s',1,-1]]:hf?[['n 2s',1,0],['σ',1,1],['n 2p',2,0],['σ*',1,-1]]:[['σ2s',1,1],['σ*2s',1,-1],...(invert?[pi,sig]:[sig,pi]),['π*2p',2,-1],['σ*2p',1,-1]]
  let left=n,bo=0,spin=0
  const A=one?'1s':hf?'1s':'2p',R=one?'1s':'2p',ya=97-10*x,yb=97+10*x
- let g=line(12,175,12,12)+txt(12,10,'E')+txt(55,ya-8,A)+txt(280,yb-8,R)+line(35,ya,75,ya,'#64748b',2)+line(260,yb,300,yb,'#64748b',2)
+ let g=line(12,175,12,12)+txt(12,10,'E')+txt(55,ya-8,A)+txt(280,yb-8,R)+line(35,ya,75,ya,'var(--muted)',2)+line(260,yb,300,yb,'var(--muted)',2)
  rows.forEach(([label,deg,bond],j)=>{
  const fill=Math.min(left,2*deg);left-=fill;bo+=bond*fill/2;spin+=Math.min(fill,deg*2-fill)
  const y=one?97+(j?-1:1)*(28+split*9):hf?[165,125+split*3,81,43-split*4][j]:[169,140,111,81,51,22][j]+(j===2?1:j===3?-1:0)*Math.min(10,(Math.abs(mix-.9)-.5)*6)+(j===4||j===5?-1:j===2||j===3?1:0)*(split-1.5)*3
- if(one||j>=(hf?1:2))g+=line(75,ya,130,y,'#cbd5e1',.9,'3 3')+line(190,y,260,yb,'#cbd5e1',.9,'3 3')
+ if(one||j>=(hf?1:2))g+=line(75,ya,130,y,'var(--guide)',.9,'3 3')+line(190,y,260,yb,'var(--guide)',.9,'3 3')
  g+=txt(208,y+4,label,'start')
  for(let k=0;k<deg;k++){
  const cx=160+(k-(deg-1)/2)*39,occ=+(fill>k)+(fill>k+deg)
- g+=line(cx-16,y,cx+16,y,occ===1?'#0f766e':'#1d4ed8',2)
- if(occ)g+=`<text x="${cx}" y="${y-4}" text-anchor="middle" style="font-size:16px;fill:${occ===1?'#0f766e':'#111827'}">${occ===1?'↑':'↑↓'}</text>`
+ g+=line(cx-16,y,cx+16,y,bond>0?'var(--teal)':bond<0?'var(--red)':'var(--ink)',2)
+ if(occ)g+=`<text x="${cx}" y="${y-4}" text-anchor="middle" style="font-size:16px;fill:var(--ink)">${occ===1?'↑':'↑↓'}</text>`
  }
  })
  put('levels',chart(g,184)+`<div class="stats"><div><sub>形式键级</sub><strong>${bo}</strong></div><div><sub>未成对电子</sub><strong>${spin}</strong></div><div><sub>σ 权重 A / B</sub><strong>${100-Math.round(weight)} / ${Math.round(weight)}%</strong></div></div>`)
@@ -77,14 +77,14 @@ function spectrum(min,max,peak,width){
  let g=''
  for(let j=0;j<=4;j++){
  const v=min+(max-min)*j/4
- g+=line(x(v),10,x(v),145,'#e5e7eb')+txt(x(v),163,v)
+ g+=line(x(v),10,x(v),145,'var(--guide)')+txt(x(v),163,v)
  }
  let d=''
  for(let j=0;j<=276;j++){
  const v=min+(max-min)*j/276
  d+=(j?'L':'M')+(22+j)+' '+(135-112*Math.exp(-.5*((v-peak)/width)**2))
  }
- return chart(g+line(22,135,298,135)+`<path d="${d}" stroke="#1d4ed8" fill="none" stroke-width="2"/>`+line(x(peak),22,x(peak),135,'#0f766e',1,'3 3')+txt(x(peak),15,Math.round(peak)),170)
+ return chart(g+line(22,135,298,135)+`<path d="${d}" stroke="var(--ink)" fill="none" stroke-width="2"/>`+line(x(peak),22,x(peak),135,'var(--teal)',1,'3 3')+txt(x(peak),15,Math.round(peak)),170)
 }
 function uv(){
  put('controls','<div id="uvPlot"></div>'+range('pairs','共轭双键 N',1,16,1,5,'drawUV')+range('donor','给受体推拉强度',0,1,.01,.4,'drawUV')+'<p>经验演示模型 · Eɡ = 1.5 + 7/(N + 0.5) − 0.45D。取强吸收能量为 Eɡ + 0.25 eV，λₘₐₓ ≈ 1240/E。高斯峰示意，吸收边与峰顶分开读。</p>')
@@ -158,7 +158,7 @@ function drawSTM(){
  const weights=[-1,1].map(e=>1/(1+((v-e)/.32)**2))
  for(let k=0;k<540*220;k++){
  const t=Math.min(1,7*(weights[0]*frontier[0].field[k]+weights[1]*frontier[1].field[k]))
- image.data.set([14+218*t*t,28+216*t,56+161*t,255],k*4)
+ image.data.set([14+229*t*t,14+227*t,16+220*t,255],k*4)
  }
  ctx.putImageData(image,0,0)
  put('biasLabel',well(v<-.3?'HOMO · 占据态侧':v>.3?'LUMO · 空态侧':'隙内 · 低 LDOS'))

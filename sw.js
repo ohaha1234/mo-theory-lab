@@ -1,5 +1,5 @@
 const prefix='chemnoir:'+self.registration.scope+':'
-const version=prefix+'v6.0.0'
+const version=prefix+'v6.1.0'
 const files=['./index.html','./app.js','./app.css','./review.js','./english.js','./chemistry.js','./data/scenes_en.js','./manifest.json',
  './icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png','./icons/orbit.svg',
  './data/domains.js','./data/en_podcasts.js',...[1,2,3,4].map(i=>'./audio/en_ep0'+i+'.m4a'),'./data/novel_s1.js','./data/podcasts_s1.js',

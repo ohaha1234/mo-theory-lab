@@ -116,9 +116,12 @@ const puzzles=[
 function scenes(){
  const p=puzzles[Math.floor(Date.UTC(...[new Date().getFullYear(),new Date().getMonth(),new Date().getDate()])/86400000)%6]
  put('desk',`<div data-context="${sceneNames[scene]}">${group(sceneNames,scene,'selectScene','chips places')}</div>
- <div class="row locate">${B(icon('pin')+'识别我在哪','locate(false)')}<small>仅本机</small>${B(restore('enPlaces',{})[scene]?'解除绑定':'绑定此地','locate(true)')}</div>
  <details class="quiz"><summary><small>每日 15 秒 · 老外真意避坑</small><strong>${p[0]}${icon('next')}</strong></summary><p>${p[1]}</p></details>
- <div class="row filters">${group(['全部','熟词僻义','地道表达'],filterIndex,'filterScene','chips')}${B('遮盖英文','masked=!masked;scenes()',masked?'on':'','aria-pressed="'+masked+'"')}</div><div class="grid" id="cards"></div>`)
+ <details class="options" ${document.querySelector('.options')?.open?'open':''}><summary>筛选与定位</summary>
+ <div class="row locate">${B(icon('pin')+'识别我在哪','locate(false)')}<small>仅本机</small>${B(restore('enPlaces',{})[scene]?'解除绑定':'绑定此地','locate(true)')}</div>
+ <div class="row filters">${group(['全部','熟词僻义','地道表达'],filterIndex,'filterScene','chips')}${B('遮盖英文','masked=!masked;scenes()',masked?'on':'','aria-pressed="'+masked+'"')}</div></details><div class="grid" id="cards"></div>`)
+ const bar=document.querySelector('.places'),active=bar.querySelector('.on')
+ bar.scrollLeft=active.offsetLeft-(bar.clientWidth-active.offsetWidth)/2
  sceneCards()
 }
 function selectScene(i){scene=i;filterIndex=0;scenes()}

@@ -6,7 +6,8 @@ const $=id=>document.getElementById(id),put=(id,v)=>$(id).innerHTML=v;
 const main=document.querySelector('main'),modal=document.querySelector('dialog'),audio=$('audio'),clip=$('clip')
 const esc=t=>String(t??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const paths={
- logo:'M3 18L9 4M8 20l6-16M13 20l6-16M18 20l3-8',
+ moon:'M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
  review:'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l4 2',
  camera:'M2 8q0-2 2-2h3l2-3h6l2 3h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
@@ -34,7 +35,18 @@ modal.onclose=()=>{clip.pause();window.speechSynthesis?.cancel()}
 function brand(){
  const title=(restore('alias','Dr. Li')||'Dr. Li')+' Studio'
  document.title=title
- document.querySelector('header').innerHTML=B(icon('logo')+esc(title),'renameStudio()','brand')
+ document.querySelector('header').innerHTML=B(esc(title),'renameStudio()','brand')+B('','toggleTheme()','','id="theme"')
+ applyTheme(restore('theme','light')==='dark')
+}
+function applyTheme(dark){
+ document.documentElement.dataset.theme=dark?'dark':'light'
+ document.querySelector('meta[name="theme-color"]').content=dark?'#0E0E10':'#F4F3EF'
+ put('theme',icon(dark?'sun':'moon'))
+ $('theme').setAttribute('aria-label',dark?'切换至象牙出版物':'切换至暗夜书房')
+}
+function toggleTheme(){
+ applyTheme(document.documentElement.dataset.theme!=='dark')
+ save('theme',document.documentElement.dataset.theme)
 }
 function renameStudio(){
  sheet('本机称呼','<h2>你的 Studio</h2><input id="alias" maxlength="24" placeholder="Dr. Li" value="'+esc(restore('alias',''))+'"><p>仅保存在此设备，留空恢复默认称呼。</p>'+B('保存',"if(save('alias',$('alias').value.trim())){brand();modal.close()}",'primary full'))
@@ -58,35 +70,42 @@ function enter(i,j=0){
  Object.values(d.sections)[j]()
 }
 function changeSection(j){enter(domain,j)}
-function engraving(i){
- let p=''
- for(let k=0;k<42;k++){
- const t=k/41
- let d=''
- for(let x=0;x<=360;x+=2){
- const g=(u,w)=>Math.exp(-((x-u)**2)/w)
- const y=i?53+Math.sin(x*.068+t*5)*36*g(242+50*t,6000)+13*(t-.5):74-56*g(210+70*t,900)-30*g(122+42*t,1200)-40*g(315+35*t,700)+15*t
- d+=(x?'L':'M')+x+' '+y.toFixed(1)
- }
- p+='<path d="'+d+'"/>'
- }
- return `<svg class="etch" aria-hidden="true" viewBox="0 0 360 92" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width=".64">${p}</svg>`
+function cover(d,i){
+ const caption=i?'从日常对话到科研现场，听懂一词多义':'从分子成键出发，读懂光谱背后的机制'
+ const counts=i?[`${enEpisodes.length} 期播客`,`${lexicon.length} 大实景`,`${lexicon.flat().length} 张词卡`]:[`${cases.length} 篇专栏`,'6 组推演',`${episodes.length} 期播客`]
+ return B(`<small>${pad(i+1)}　/　${d.en}</small><h2>${d.title}</h2><sub>${caption}</sub>
+ <footer>${counts.join('　·　')}${icon('arrow')}</footer>`,'enter('+i+')','cover c'+i)
 }
 function home(){
  const q=plan()
  main.innerHTML=B(icon('review')+'<span>今日待复习 <b>'+q.count+'</b> 项　·　已收藏词条 <b>'+Object.keys(db.items).length+'</b> 个</span>'+icon('next'),'navigate(1)','overview')+
- '<h1>学习领域</h1><div class="grid">'+domains.map((d,i)=>d.sections?B(`<div class="row"><small>${pad(i+1)}　/　${d.en}</small>${icon('arrow')}</div><h2>${d.title}</h2><div>${d.desc}</div>${engraving(i)}`,'enter('+i+')','cover c'+i):'').join('')+'</div><h3>拓展方向</h3>'+panel(domains.map((d,i)=>d.sections?'':B(`<em>${pad(i+1)}</em><span><b>${d.title}</b><sub>${d.desc}</sub></span>${icon(d.action?'plus':'next')}`,d.action?'domains['+i+'].action()':"sheet('规划中',domains["+i+"].title+'<p>'+domains["+i+"].desc+'</p>'+B('提出学习需求','navigate(3,domains["+i+"].title)','primary full'))",'future')).join(''))
+ '<h1>学习领域</h1><div class="grid">'+domains.map((d,i)=>d.sections?cover(d,i):'').join('')+'</div><h3>拓展方向</h3>'+panel(domains.map((d,i)=>d.sections?'':B(`<em>${pad(i+1)}</em><span><b>${d.title}</b><sub>${d.desc}</sub></span>${icon(d.action?'plus':'next')}`,d.action?'domains['+i+'].action()':"sheet('规划中',domains["+i+"].title+'<p>'+domains["+i+"].desc+'</p>'+B('提出学习需求','navigate(3,domains["+i+"].title)','primary full'))",'future')).join(''))
 }
 
 let photo='',repo=restore('repo',''),tags=['内容纠错','交互建议','新增方向','播放问题']
 if(!/^https:\/\/github\.com\/[\w-]+\/[\w.-]+$/.test(repo))repo=''
+function chooseSubject(i){
+ const index=i===3?5:i
+ $('subject').value=domains[index].title
+ put('subjects',group(['分子轨道','实景英语','晶体与电化学','新主题'],i,'chooseSubject','chips subjects')+
+ (i===2?group(['晶体结构','材料表征','电化学'],0,'chooseDetail','chips spread details'):''))
+ if(i===3)$('topic').focus()
+}
+function chooseDetail(i){
+ $('subject').value=domains[i+2].title
+ document.querySelectorAll('.details button').forEach((b,j)=>{
+  b.classList.toggle('on',i===j)
+  b.setAttribute('aria-pressed',i===j)
+ })
+}
 function capture(){
  photo=''
  main.innerHTML=`<h1>采集</h1><div class="grid"><div>${panel(`<label class="photo">${icon('camera')}<b>拍下眼前实景</b><sub>轻触拍照 · 压缩后仅存本机</sub><input hidden type="file" accept="image/*" capture="environment" onchange="compress(this)"></label>
  <label class="album">从相册选择<input hidden type="file" accept="image/*" onchange="compress(this)"></label>
- <div id="thumb"></div><h2>记录想学的内容</h2><select id="subject">${domains.map(d=>'<option>'+d.title+'</option>').join('')}</select>
+ <div id="thumb"></div><h2>记录想学的内容</h2><input type="hidden" id="subject"><div id="subjects"></div>
  <input id="topic" placeholder="或填写新主题"><textarea id="memo" placeholder="一句话备注，也可以只存文字"></textarea>
  ${B('保存到本机','record(false)','primary full','id="store"')}`)}</div><div id="history"></div></div>`
+ chooseSubject(0)
  historyList(false)
 }
 async function compress(input){
@@ -134,7 +153,7 @@ function historyList(f){
 function removeItem(f,i){
  if(confirm('删除这条本机记录？')&&save(f?'notes':'enPhotos',records(f).filter((_,j)=>i!==j)))historyList(f)
 }
-const ticket=v=>['Studio v6.0 迭代单',v.date,'来源｜'+v.ctx,'分类｜'+v.tags.join(' / '),'建议｜'+v.body].join('\n')
+const ticket=v=>['Studio v6.1 迭代单',v.date,'来源｜'+v.ctx,'分类｜'+v.tags.join(' / '),'建议｜'+v.body].join('\n')
 async function shareItem(f,i,copy=false){
  const v=records(f)[i],text=f?ticket(v):'学习素材｜'+v.text+'\n请结合'+(v.src?'照片和':'')+'主题制作专业案例、术语辨析与主动回想题。',payload={title:f?'迭代单':'定制学习素材',text}
  try{
