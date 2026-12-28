@@ -25,12 +25,12 @@ function cvCalc(){
 }
 let delay
 function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(delay);delay=setTimeout(()=>$('toast').hidden=true,3200)}
-const panels=['room','reader','studio','lab','mail'],paths=[
+const panels=['room','reader','studio','lab','mail','english'],paths=[
 'M3 10L12 2l9 8v11h-6v-7H9v7H3Z',
 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
 'M3 16v-4a9 9 0 0 1 18 0v4M3 14h4v7H5q-2 0-2-2ZM21 14h-4v7h2q2 0 2-2Z',
 'M9 3h6m-5 0v7L4 20q0 1 1 1h14q1 0 1-1l-6-10V3M8 14h8',
-'M3 4h18v14H10l-6 4v-4H3ZM7 9h10m-10 4h6']
+'M3 4h18v14H10l-6 4v-4H3ZM7 9h10m-10 4h6','M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M2 12h20M12 2C6 7 6 17 12 22C18 17 18 7 12 2Z']
 let tab=0,vol=seasons.find(s=>s.id===restore('vol','S1')&&s.chapters)||seasons[0]
 let chapter=restore(vol.id+'chapter',0),episode=restore(vol.id+'episode',0)
 const serial=s=>'卷'+('一二三四五六七八九'[seasons.indexOf(s)]||s.id)
@@ -47,7 +47,7 @@ function memoryCard(t){
  const sheet=$('sheet');sheet.querySelector('h2').textContent=t;sheet.querySelector('p').textContent=glossary[t];sheet.querySelector('.formula').textContent=({'洪特规则':'πₓ ↑　πᵧ ↑　总自旋 S = 1','s-p 混杂':'N₂　π₂ₚ < σ₂ₚ','d-π* 反馈键':'dπ → 2π*　ν̃ ∝ √k','Koopmans 定理':'Iᵢ ≈ −εᵢ',TADF:'T₁ → S₁ → S₀ + hν',UPS:'IP ≈ Φ + E起始',LDOS:'dI/dV ∝ ρ(r,E)（近似）',XPS:'Eᵦ = hν − Eₖ − Φ',SOMO:'轨道占据数 = 1',EPR:'hν ≈ gμB B',超精细耦合:'等价核一阶裂分 2nI + 1',AO:'概率密度 = |ψ|²',LCAO:'ψ = Σ cᵢφᵢ',节面:'ψ = 0',CV:'先确认参比，再读起始电位',激子结合能:'同体系估算 · 输运隙 − 光学隙',HOMO:'已占据轨道中能量最高',LUMO:'空轨道中能量最低','π*':'反相组合 · 多一个核间节面'})[t]||'记忆锚点 · '+glossary[t].split('。')[0];sheet.showModal()
 }
 $('sheet').onclick=e=>{if(e.clientY<$('sheet').getBoundingClientRect().top)$('sheet').close()}
-const labels=['首页','互动剧','玩游戏','播客','意见箱']
+const labels=['首页','互动剧','玩游戏','场景英语','播客']
 const times=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
 const art=(s,h=140,w=340)=>`<svg viewBox="0 0 ${w} ${h}">${s}</svg>`
 const path=(d,c,w=2,fill='none')=>`<path d="${d}" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
@@ -70,6 +70,7 @@ const sphere=(x,y,r,warm=false)=>dot(x,y,r,paint(warm?'sun':'orb'))
 const stars=times(64,i=>dot(i*79%358,i*i*37%167,i%3*.56+.27,'#abebff99'))
 const atom=art(stars+group(100,94,dot(3,3,87,paint('glow'))+times(3,i=>`<g transform="rotate(${i*60-18})"><ellipse rx="88" ry="32" fill="none" stroke="#acf7ff" stroke-width="1.3"/>${sphere(i===1?-82:82,11,8,i===1)}</g>`)+sphere(0,0,27)+sphere(17,12,13,true)),190,200)
 function go(n,ctx){
+ if(tab===5&&n!==5)stopVoice()
  if(tab===2&&n!==2)stopAudio()
  if(n===4&&!ctx&&tab!==4)ctx=currentContext()
  document.querySelectorAll('.shower').forEach(el=>el.remove())
@@ -77,6 +78,7 @@ function go(n,ctx){
  $('toast').hidden=true
  panels.forEach((id,i)=>$(id).hidden=i!==n)
  putDock()
+ if(n===5)English.render()
  if(n===0)home()
  if(n===1)story()
  if(n===2){if(!$('player'))listen(episode);centerStrip('studio')}
@@ -85,11 +87,12 @@ function go(n,ctx){
  scrollTo(0,0)
 }
 function putDock(){
- $('dock').firstElementChild.innerHTML=[0,1,3,2,4].map((i,j)=>btn(icon(paths[i])+labels[j],'go('+i+')',i===tab)).join('')
+ $('dock').firstElementChild.innerHTML=[0,1,3,5,2].map((i,j)=>btn(icon(paths[i])+labels[j],'go('+i+')',i===tab)).join('')
 }
 function home(){
  put('room',`<div class="cover"><div class="atom">${atom}</div><div class="label">CHEMNOIR　 /　 VOL. 01</div><h1>能级迷局</h1>一枚偏转的磁针，<br>牵出五起实验室疑案。</div>
  <button class="challenge" onclick="start(0)"><span class="label">⚡ 30 秒开玩　·　推荐挑战</span><h2>让液氧悬起来</h2>把 12 颗电子放进轨道。<br><b>开始挑战　→</b><aside>${magnet(false)}</aside></button>
+ <button class="enHome" onclick="go(5)"><span>🌍</span><div>场景英语 <small>Scene English</small><br><small>商场 · 办公室 · 实验室</small></div>→</button>
  <div class="pair">${[1,2].map((v,j)=>`<button onclick="go(${v})"><i>${icon(paths[v])}</i>${j?'图文播客':'互动剧'}<small>${j?'老陈 × 小周':'第 1 幕 · 液氧磁针'}</small></button>`).join('')}</div>
  <div class="spread"><h2>五卷档案室</h2><small>01 / 05 已上线</small></div>
  ${seasons.map((s,i)=>`<div class="volume ${i?'':'unlocked'}"><i>0${i+1}</i><div><small>${serial(s)} · ${i?'筹备中':'已上线'}</small><b>${s.name}</b></div>${btn(i?'🔥 催更':'进入 →',i?`go(4,'[预留·${serial(s)} ${s.name}]')`:'go(1)')}</div>`).join('')}`)
@@ -335,7 +338,7 @@ function diagram(i,j){
  ][i][k]
  put('diagram',`<div class="spread"><b>同步图解</b><small>${title}</small></div>${art(pic,88)}<small>第 ${j+1} 句　·　${short[i]}</small>`)
 }
-function currentContext(){return '['+['档案室','互动剧 · '+short[chapter],'播客 · '+short[episode]+' '+clock(+$('seek')?.value||0),titles[game]+' · '+tasks[game][level]][tab]+']'}
+function currentContext(){if(tab===5)return English.context();if(tab===4)return target;return '['+['档案室','互动剧 · '+short[chapter],'播客 · '+short[episode]+' '+clock(+$('seek')?.value||0),titles[game]+' · '+tasks[game][level]][tab]+']'}
 
 let speed=restore('speed',1),speaking=false,voiceIndex=0
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')

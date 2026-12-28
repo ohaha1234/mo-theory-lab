@@ -4,15 +4,15 @@
 <meta name="theme-color" content="#F5F5F7">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><link rel="icon" href="./icons/icon-192.png">
 <link rel="manifest" href="./manifest.json"><title>物相侦探局 · ChemNoir Lab</title>
-<link rel="stylesheet" href="./app.css"></head><body>
-<div id="mast"><div class="spread"><button class="logo" onclick="go(0)"><img src="./icons/icon-192.png" width="38" height="38" alt="">物相侦探局</button><small id="status" role="status">在线</small></div></div>
+<link rel="stylesheet" href="./app.css"><link rel="stylesheet" href="./english.css"></head><body>
+<div id="mast"><div class="spread"><button class="logo" onclick="go(0)"><img src="./icons/icon-192.png" width="38" height="38" alt="">物相侦探局</button><div class="row"><small id="status" role="status">在线</small><button id="opinion" onclick="opine()">📝 意见</button></div></div></div>
 <main>
 <div id="room"></div><div id="reader" hidden></div><div id="studio" hidden></div>
 <div id="lab" hidden><nav id="nav"></nav><div id="view"></div><p class="note">教学模型 · 模拟数据仅用于本游戏</p><button onclick="opine()">对当前实验或关卡提意见</button></div>
-<div id="mail" hidden></div>
+<div id="english" hidden></div><div id="mail" hidden></div>
 </main>
 <div id="dock"><div></div></div>
 <dialog id="sheet"><button style="float:right" onclick="$('sheet').close()">关闭</button><div class="label">大学记忆唤醒卡</div><h2></h2><p></p><div class="formula"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="./data/novel_s1.js"></script><script src="./data/podcasts_s1.js"></script><script src="./data/seasons.js"></script>
-<script src="./app.js"></script></body></html>
+<dialog id="photos"></dialog><script src="./data/scenes_en.js"></script><script src="./scene-art.js"></script><script src="./app.js"></script><script src="./english.js"></script></body></html>
