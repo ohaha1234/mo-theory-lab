@@ -6,3 +6,6 @@ out/
 *.log
 .check/*.aiff
 .check/sm*.png
+
+.check/
+__pycache__/

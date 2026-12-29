@@ -66,3 +66,17 @@ html:has(#mini:not([hidden])){scroll-padding-bottom:150px}
 .choice{width:100%;padding:10px 0}
 @media(max-width:365px){.feature .art[width]{width:84px;height:84px}.deck{padding-inline:16px}}
 @media(prefers-reduced-motion:reduce){#now[open],#mini:not([hidden]){animation:none}}
+.entry strong,.compact strong,.sleeve h1,.sleeve sub,.mast b{font-family:var(--sans)}
+.disc{background:var(--highlight);color:var(--blue);border:none}
+.feature .disc,.disc.playing,.mainPlay{background:var(--blue);color:white;box-shadow:0 5px 18px #0071e333}
+#mini .disc{color:var(--blue);box-shadow:none}
+#mini i{background:var(--blue)}
+#now{background:radial-gradient(ellipse at 25% 10%,color-mix(in srgb,var(--tint) 19%,transparent),transparent 70%),var(--bg)}
+.sleeve .art{box-shadow:0 20px 40px -14px color-mix(in srgb,var(--tint) 56%,transparent),0 5px 12px #0002}
+.sleeve h1{font-weight:700;line-height:1.2}
+.sleeve sub{font-weight:500}
+.mast button,.preview svg,.repeat[aria-pressed=true]{color:var(--blue)}
+.modes{border-radius:13px}
+.preview{background:var(--glass);box-shadow:var(--shadow);border-radius:18px}
+#seek{background:linear-gradient(to right,var(--blue) var(--played),var(--guide) var(--played)) center/100% 5px no-repeat}
+#seek::-webkit-slider-thumb{width:18px;height:18px}

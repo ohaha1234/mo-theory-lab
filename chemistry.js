@@ -1,4 +1,4 @@
-const well=t=>'<div class="well">'+t+'</div>',range=(id,t,a,b,s,v,f)=>'<label for="'+id+'"><output id="'+id+'V"></output>'+t+'</label><input type="range" id="'+id+'" min="'+a+'" max="'+b+'" step="'+s+'" value="'+v+'" oninput="'+f+'()">',num=id=>+$(id).value;
+const well=t=>'<div class="well">'+t+'</div>',range=(id,t,a,b,s,v,f)=>'<label for="'+id+'"><output id="'+id+'V"></output>'+t+'</label><input type="range" id="'+id+'" min="'+a+'" max="'+b+'" step="'+s+'" value="'+v+'" style="--fill:'+100*(v-a)/(b-a)+'%" oninput="this.style.setProperty(&quot;--fill&quot;,100*(this.value-this.min)/(this.max-this.min)+&quot;%&quot;);'+f+'()">',num=id=>+$(id).value;
 const line=(x,y,u,v,c='var(--weak)',w=1,d='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>',txt=(x,y,s,a='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'">'+s+'</text>';
 const data=[
 ['UV–Vis / 荧光','3','吸光度与发光强度随波长变化。','共轭、溶剂和聚集改变激发态。极性溶剂常使 π→π* 红移，氢键稳定 n 态可使 n→π* 蓝移。','E光子 ≈ 1240/λ(nm) eV。长波吸收边可估光学隙，吸收峰给强跃迁能。','理想 H/J 聚集常分别蓝移/红移，构象和振动也会移峰。荧光来自弛豫态。'],
@@ -66,7 +66,7 @@ function spectrum(min,max,peak,width){
  const v=min+(max-min)*j/276
  d+=(j?'L':'M')+(22+j)+' '+(135-112*Math.exp(-.5*((v-peak)/width)**2))
  }
- return chart(g+line(22,135,298,135)+`<path d="${d}" stroke="var(--ink)" fill="none" stroke-width="2"/>`+line(x(peak),22,x(peak),135,'var(--teal)',1,'3 3')+txt(x(peak),15,Math.round(peak)),170)
+ return chart(g+line(22,135,298,135)+`<path d="${d}" stroke="var(--blue)" fill="none" stroke-width="2"/>`+line(x(peak),22,x(peak),135,'var(--teal)',1,'3 3')+txt(x(peak),15,Math.round(peak)),170)
 }
 function uv(){
  put('controls','<div id="uvPlot"></div>'+range('pairs','共轭双键 N',1,16,1,5,'drawUV')+range('donor','给受体推拉强度',0,1,.01,.4,'drawUV')+'<p>经验演示模型 · Eɡ = 1.5 + 7/(N + 0.5) − 0.45D。取强吸收能量为 Eɡ + 0.25 eV，λₘₐₓ ≈ 1240/E。高斯峰示意，吸收边与峰顶分开读。</p>')

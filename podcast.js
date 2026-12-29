@@ -12,11 +12,11 @@ const intros=[
  '要不要 room？咖啡师没打算订房。'
 ]
 const palette=[
- ['#103F3C','#B7D5C5','#ECB674'],['#292926','#D9C7A3','#CD7652'],
- ['#354369','#BEC9ED','#EDC889'],['#913F2F','#F0B692','#F8DEAF'],
- ['#CFC2AC','#504939','#953F27'],['#213654','#B5CFE3','#F1B468'],
- ['#994731','#F4C5A1','#F7D791'],['#285651','#C4DACB','#EDAE74'],
- ['#83532F','#EAC7A1','#FFE4AE']
+ ['#005db7','#a3ecff','#ffd26a'],['#6841c5','#e3d9ff','#ff9166'],
+ ['#017d83','#a6fff1','#ffcd60'],['#dc496d','#ffd1d5','#fff6ae'],
+ ['#ffae46','#803a07','#fc673d'],['#315ce1','#acdfff','#ffbd56'],
+ ['#dd6236','#ffe4b0','#ffda72'],['#008982','#b6ffe3','#ffc76d'],
+ ['#8452cd','#ffe0ff','#ffac73']
 ]
 const series=en=>en?'PhD · English in Context':'能级迷局'
 const catalog=[...episodes,...enEpisodes].map((e,k)=>{
@@ -93,7 +93,7 @@ function dismissMini(){
  audio.pause();remember();mini.hidden=true
 }
 function startAudio(){
- clip.pause();window.speechSynthesis?.cancel()
+ clip.pause();stopSpeech()
  mini.hidden=false
  safePlay(audio)
 }
@@ -175,7 +175,8 @@ function skipButton(n){
 }
 function expandPlayer(reading=false){
  const {k,title,code,duration,lines,times,zh}=track
- const hosts=english?['Samantha','Daniel']:['老陈','小周']
+ nowPlaying.style.setProperty('--tint',palette[k][0])
+ const hosts=track.hosts||(english?['Ava','Andrew']:([2,3].includes(track.i)?['小周','老陈']:['老陈','小周']))
  const seek=`<input type="range" aria-label="播放进度" id="seek" step=".01" min="0" max="${duration}" oninput="jump(+this.value)">
  <div class="row time"><em id="elapsed"></em><em>${clock(duration)}</em></div>`
  const repeat=B(icon('loop')+'单句循环','toggleLoop(this)','repeat','aria-pressed="'+loop+'"')

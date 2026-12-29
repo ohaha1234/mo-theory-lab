@@ -41,15 +41,42 @@ function transcript(line,j){
  return out+esc(line.slice(last))
 }
 function safePlay(a){a.play().catch(e=>{if(e.name!=='AbortError')toast('音频暂不可用')})}
-function speak(t,r=1){
- audio.pause();clip.pause()
- if(!window.speechSynthesis)return toast('本机未启用朗读')
- speechSynthesis.cancel()
- const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=r;speechSynthesis.speak(u)
+const audioEl=document.getElementById('vocab')
+let speechTimer,utterance
+function stopSpeech(){
+ clearTimeout(speechTimer)
+ audioEl.pause()
+ utterance=null
+ if(window.speechSynthesis?.speaking||window.speechSynthesis?.pending)speechSynthesis.cancel()
+}
+function speak(text,rate=1){
+ const synth=window.speechSynthesis,wasSpeaking=synth?.speaking
+ audio.pause();clip.pause();stopSpeech()
+ if(Object.hasOwn(vocabAudio,text)){
+  audioEl.src=vocabAudio[text]
+  audioEl.defaultPlaybackRate=audioEl.playbackRate=rate
+  // Start in the click handler so Safari keeps the user gesture.
+  audioEl.play().catch(e=>{if(e.name!=='AbortError')toast('朗读音频未就绪，请联网后再试')})
+  return
+ }
+ const fail=()=>toast('暂时无法朗读，请检查设备的英语语音设置')
+ if(!synth||!window.SpeechSynthesisUtterance)return fail()
+ const play=()=>{
+  try{
+   const u=utterance=new SpeechSynthesisUtterance(text)
+   u.lang='en-US';u.rate=rate
+   const voices=synth.getVoices().filter(v=>/^en[-_]US$/i.test(v.lang))
+   if(voices.length)u.voice=voices.find(v=>v.localService)||voices[0]
+   u.onerror=e=>{if(utterance===u&&!['interrupted','canceled'].includes(e.error))fail()}
+   synth.speak(u)
+  }catch{fail()}
+ }
+ if(wasSpeaking)speechTimer=setTimeout(play,60)
+ else play()
 }
 function replay(v){
  if(v.source!==0)return speak(v.line)
- audio.pause();const e=enEpisodes[v.ep]
+ stopSpeech();audio.pause();const e=enEpisodes[v.ep]
  clip.src=e.url;clip.currentTime=e.times[v.j]
  clip.ontimeupdate=()=>{if(clip.currentTime>=(e.times[v.j+1]??e.duration)-.05)clip.pause()}
  safePlay(clip)
@@ -74,9 +101,9 @@ function scenes(i=0){
  scene=i
  const a=atlas[i]
  put('desk',group(atlas.map(a=>a.name),i,'scenes','chips places')+
- `<div class="atlas" data-context="${a.name}"><div class="drawing" id="${a.id}">${diagram(a.id)}
- ${a.items.map(({word,xy:[x,y]},j)=>B(j+1,'pickObject('+j+')','spot',`aria-label="${word}" style="left:${x/3.6}%;top:${y/2.3}%"`)).join('')}</div>
- <div id="word"></div></div><div class="chips objects">${a.items.map((v,j)=>B((j+1)+' '+v.zh.split('；')[0],'pickObject('+j+',true)')).join('')}</div>`+
+ `<div class="atlas" data-context="${a.name}"><div class="drawing" id="${a.id}">${diagram(a.id,a.name)}
+ ${a.items.map(({word,xy:[x,y]},j)=>B(j+1,'pickObject('+j+')','spot',`aria-label="${word}" style="left:${x}%;top:${y}%"`)).join('')}</div>
+ <div id="word"></div></div><div class="chips objects">${a.items.map((v,j)=>B('<span>'+(j+1)+'</span>'+v.zh.split('；')[0],'pickObject('+j+',true)')).join('')}</div>`+
  B('没有你眼前的场景？点击补充新场景 →','requestTopic(2)','full'))
  const active=document.querySelector('.places .on')
  active.parentElement.scrollLeft=Math.max(0,active.offsetLeft+active.offsetWidth-active.parentElement.clientWidth+50)
@@ -91,9 +118,9 @@ function pickObject(j,returnToCard=false){
  const on=i%10===j
  b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)
  })
- put('word',`<small>Object　${pad(j+1)} / 10</small><h1>${v.word}</h1><em>/${v.ipa}/</em>　${v.zh}
+ put('word',`<small>词条　${pad(j+1)} / 10</small><h1>${v.word}</h1><em>/${v.ipa}/</em>　${v.zh}
  ${related?B(related[0]+' /'+related[1]+'/ · '+related[2]+icon('sound'),`speak('${related[0]}')`,'phrase also'):''}
  ${[v.line,v.extra].filter(Boolean).map(t=>B(t+icon('sound'),`speak(${JSON.stringify(t)})`,'phrase')).join('')}
- <div class="row">${B('正常朗读','speak(selectedWord().word)')}${B('0.75× 慢速','speak(selectedWord().word,.75)')}${B(db.items[v.id]?'移出复习':'+ 加入复习','toggleItem(selectedWord());pickObject(objectIndex)','primary')}</div>`)
+ <div class="row">${B(icon('sound')+'朗读','speak(selectedWord().word)')}${B('0.75× 慢速','speak(selectedWord().word,.75)')}${B(db.items[v.id]?'移出复习':'+ 加入复习','toggleItem(selectedWord());pickObject(objectIndex)','primary')}</div>`)
  if(returnToCard)$('word').scrollIntoView({block:'center'})
 }
